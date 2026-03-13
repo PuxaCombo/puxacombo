@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Puxa Combo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f2ed;--bg2:#ece8e1;--surf:#fff;--surf2:#f9f7f4;
+  --brd:#ddd8cf;--brd2:#ccc6bb;
+  --red:#c8402a;--ora:#e07b2a;--grn:#2a7a4b;--blu:#1d5fa8;
+  --txt:#1a1714;--txt2:#4a4540;--mut:#9a938a;--mut2:#c8c0b4;
+  --drk:#1a1714;--drk2:#2d2520;
+  --mono:'IBM Plex Mono',monospace;--sans:'DM Sans',sans-serif;--dsp:'Syne',sans-serif;
+  --sw:230px;--bnh:62px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow-x:hidden;}
+body{background:var(--bg);font-family:var(--sans);color:var(--txt);}
+
+/* ── AUTH ── */
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--drk);padding:16px;position:relative;overflow:hidden;}
+#auth::before{content:'';position:absolute;top:-100px;right:-80px;width:360px;height:360px;background:var(--red);border-radius:50%;opacity:.07;}
+#auth::after{content:'';position:absolute;bottom:-60px;left:-50px;width:280px;height:280px;background:var(--ora);border-radius:50%;opacity:.05;}
+.a-card{background:var(--drk2);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:32px 28px;width:100%;max-width:390px;position:relative;z-index:1;animation:fu .3s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.a-logo{display:flex;align-items:center;gap:11px;margin-bottom:4px;}
+.a-logo-box{width:40px;height:40px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.a-logo-name{font-family:var(--dsp);font-size:21px;font-weight:800;color:#fff;}
+.a-logo-sub{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:1.5px;text-transform:uppercase;}
+.a-tag{font-size:12px;color:rgba(255,255,255,.35);margin-bottom:24px;margin-top:3px;}
+.a-tabs{display:flex;background:rgba(255,255,255,.05);border-radius:10px;padding:4px;margin-bottom:22px;}
+.a-tab{flex:1;text-align:center;padding:9px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;color:rgba(255,255,255,.35);transition:all .2s;}
+.a-tab.on{background:var(--red);color:#fff;}
+.a-form{display:flex;flex-direction:column;gap:13px;}
+.a-form.hide{display:none;}
+.a-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.35);display:block;margin-bottom:5px;}
+.a-iw{position:relative;}
+.a-inp{width:100%;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 44px 11px 42px;color:#fff;font-size:14px;font-family:var(--sans);outline:none;transition:border-color .15s;}
+.a-inp:focus{border-color:var(--red);}
+.a-inp::placeholder{color:rgba(255,255,255,.18);}
+.a-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.35;pointer-events:none;}
+.a-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:13px;cursor:pointer;color:rgba(255,255,255,.25);}
+.a-btn{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:10px;font-family:var(--dsp);font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:2px;}
+.a-btn:hover{background:#a8331f;}
+.a-btn:active{transform:scale(.98);}
+.a-div{display:flex;align-items:center;gap:10px;font-size:11px;color:rgba(255,255,255,.15);}
+.a-div::before,.a-div::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07);}
+.a-lnk{text-align:center;font-size:12px;color:rgba(255,255,255,.28);cursor:pointer;}
+.a-lnk:hover{color:var(--ora);}
+.a-err{background:rgba(200,64,42,.15);border:1px solid rgba(200,64,42,.3);border-radius:8px;padding:9px 12px;font-size:12px;color:#ff8a76;display:none;}
+.a-err.on{display:block;}
+.a-ok{background:rgba(42,122,75,.15);border:1px solid rgba(42,122,75,.3);border-radius:8px;padding:9px 12px;font-size:12px;color:#7ee8a2;display:none;}
+.a-ok.on{display:block;}
+.a-bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-top:5px;}
+.a-bar-fill{height:100%;border-radius:2px;width:0%;transition:width .3s,background .3s;}
+
+/* ── APP ── */
+#app{display:none;flex-direction:column;height:100vh;}
+#app.on{display:flex;}
+
+/* TOP BAR */
+.tb{background:var(--drk);height:52px;min-height:52px;display:none;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;z-index:50;}
+.tb-menu{width:34px;height:34px;background:rgba(255,255,255,.07);border:none;border-radius:8px;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.tb-title{font-family:var(--dsp);font-size:15px;font-weight:700;color:#fff;}
+.tb-user{width:32px;height:32px;background:var(--red);border-radius:50%;border:none;font-family:var(--dsp);font-size:13px;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* APP BODY */
+.ab{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+.sb{width:var(--sw);min-width:var(--sw);background:var(--drk);display:flex;flex-direction:column;overflow-y:auto;position:relative;}
+.sb::before{content:'';position:absolute;top:-70px;right:-50px;width:200px;height:200px;background:var(--red);border-radius:50%;opacity:.07;pointer-events:none;}
+.sb-top{padding:20px 16px 16px;}
+.sb-logo{display:flex;align-items:center;gap:9px;margin-bottom:5px;}
+.sb-logo-box{width:30px;height:30px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.sb-logo-name{font-family:var(--dsp);font-size:16px;font-weight:800;color:#fff;}
+.sb-mod{margin-top:11px;background:rgba(200,64,42,.18);border:1px solid rgba(200,64,42,.3);border-radius:7px;padding:6px 10px;font-size:10px;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:6px;}
+.sb-dot{width:5px;height:5px;background:var(--red);border-radius:50%;flex-shrink:0;}
+.sb-info{margin:0 16px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:9px 11px;}
+.sb-rest{font-size:10px;color:rgba(255,255,255,.4);}
+.sb-hi{font-size:12px;font-weight:600;color:#fff;margin-top:1px;}
+.nb-sep{height:1px;background:rgba(255,255,255,.07);margin:12px 16px;}
+.nb-gl{font-size:9px;text-transform:uppercase;letter-spacing:1.8px;color:rgba(255,255,255,.2);padding:0 16px 5px;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.45);transition:all .15s;border-left:2px solid transparent;margin:1px 0;}
+.ni:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8);}
+.ni.on{background:rgba(255,255,255,.08);color:#fff;border-left-color:var(--red);font-weight:500;}
+.ni-ic{font-size:13px;width:17px;text-align:center;flex-shrink:0;}
+.ni-badge{margin-left:auto;font-family:var(--mono);font-size:10px;background:var(--red);color:#fff;padding:2px 6px;border-radius:10px;}
+.sb-cfg{padding:0 16px 12px;}
+.cfg-r{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.cfg-l{font-size:10px;color:rgba(255,255,255,.32);}
+.cfg-in{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:3px 7px;color:#fff;font-family:var(--mono);font-size:11px;width:62px;outline:none;text-align:right;}
+.cfg-in:focus{border-color:var(--red);}
+.sb-usr{padding:12px 16px;border-top:1px solid rgba(255,255,255,.07);margin-top:auto;}
+.sb-ur{display:flex;align-items:center;gap:9px;padding:9px;background:rgba(255,255,255,.05);border-radius:9px;cursor:pointer;}
+.sb-av{width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--dsp);font-size:12px;font-weight:800;color:#fff;flex-shrink:0;}
+.sb-nm{font-size:12px;font-weight:600;color:#fff;}
+.sb-rl{font-size:10px;color:rgba(255,255,255,.28);}
+.sb-out{margin-left:auto;font-size:11px;color:rgba(255,255,255,.22);cursor:pointer;padding:2px 6px;}
+.sb-out:hover{color:var(--red);}
+
+/* BOTTOM NAV */
+.bn{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bnh);background:var(--drk);border-top:1px solid rgba(255,255,255,.08);z-index:100;align-items:center;justify-content:space-around;padding:0 4px;}
+.bni{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;cursor:pointer;padding:7px 2px;border-radius:10px;color:rgba(255,255,255,.32);transition:all .15s;}
+.bni.on{color:var(--red);}
+.bni-ico{font-size:21px;line-height:1;}
+.bni-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+.bn-fab{width:46px;height:46px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 4px 14px rgba(200,64,42,.45);}
+
+/* DRAWER */
+.drw-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;}
+.drw-ov.on{display:block;}
+.drw{position:fixed;left:0;top:0;bottom:0;width:260px;background:var(--drk);z-index:201;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column;overflow-y:auto;}
+.drw.on{transform:translateX(0);}
+
+/* USER DROPDOWN */
+.udrop{position:fixed;top:56px;right:10px;background:var(--drk);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px;min-width:190px;z-index:500;display:none;animation:fu .15s ease;}
+.udrop.on{display:block;}
+.udi{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.6);transition:all .15s;}
+.udi:hover{background:rgba(255,255,255,.07);color:#fff;}
+.ud-ic{font-size:14px;width:18px;text-align:center;}
+.ud-sep{height:1px;background:rgba(255,255,255,.07);margin:4px 0;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;background:var(--bg);}
+.scr{display:none;padding:26px 30px;animation:fu .2s ease;}
+.scr.on{display:block;}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:10px;flex-wrap:wrap;}
+.pt{font-family:var(--dsp);font-weight:800;font-size:23px;letter-spacing:-.5px;line-height:1.1;}
+.ps{font-size:12px;color:var(--mut);margin-top:3px;}
+.bc{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.bc span{color:var(--red);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:var(--sans);}
+.btn-p{background:var(--red);color:#fff;}
+.btn-p:hover{background:#a8331f;}
+.btn-p:active{transform:scale(.97);}
+.btn-s{background:var(--surf);color:var(--txt2);border:1.5px solid var(--brd);}
+.btn-s:hover{background:var(--bg2);}
+.btn-g{background:transparent;color:var(--mut);}
+.btn-g:hover{color:var(--txt);background:var(--bg2);}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:7px;}
+
+/* CARDS */
+.card{background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;padding:18px 20px;}
+.ct{font-family:var(--dsp);font-weight:700;font-size:14px;color:var(--txt);margin-bottom:13px;display:flex;align-items:center;gap:7px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+
+/* KPI */
+.kpi{background:var(--surf);border:1.5px solid var(--brd);border-radius:13px;padding:15px 17px;position:relative;overflow:hidden;}
+.kpi-a{position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi-l{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;}
+.kpi-v{font-family:var(--dsp);font-size:24px;font-weight:800;margin:5px 0 3px;line-height:1;}
+.kpi-s{font-size:11px;color:var(--mut);}
+.kpi-s.gd{color:var(--grn);}
+.kpi-s.wn{color:var(--ora);}
+.kpi-s.bd{color:var(--red);}
+
+/* FORMS */
+.fg{display:grid;gap:12px;}
+.fg2{grid-template-columns:1fr 1fr;}
+.fi,.fs{background:var(--surf2);border:1.5px solid var(--brd);border-radius:9px;padding:10px 13px;color:var(--txt);font-size:14px;font-family:var(--sans);outline:none;transition:border-color .15s;-webkit-appearance:none;width:100%;}
+.fi:focus,.fs:focus{border-color:var(--red);}
+.fl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);}
+.fc{background:var(--bg2);border:1.5px solid var(--brd);border-radius:9px;padding:10px 13px;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--grn);}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tbl{width:100%;border-collapse:collapse;min-width:560px;}
+.tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);padding:8px 11px;border-bottom:1.5px solid var(--brd);font-weight:600;background:var(--surf2);}
+.tbl td{padding:10px 11px;font-size:13px;border-bottom:1px solid var(--bg2);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--surf2);}
+.mn{font-family:var(--mono);font-size:12px;}
+
+/* MOBILE CARD INSUMO */
+.imc{background:var(--surf);border:1.5px solid var(--brd);border-radius:12px;padding:13px 15px;margin-bottom:9px;display:none;}
+.imc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.imc-g{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+.imc-lbl{font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px;}
+.imc-val{font-size:12.5px;font-weight:500;}
+
+/* TAGS */
+.tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:3px 8px;border-radius:6px;}
+.tg-p{background:#fdecea;color:var(--red);}
+.tg-c{background:#fef3e7;color:var(--ora);}
+.tg-m{background:#e8f4ed;color:var(--grn);}
+.tg-b{background:#e7eef8;color:var(--blu);}
+.tg-e{background:#f3f0f9;color:#6b3fa0;}
+.tg-o{background:#f0efee;color:#6b6460;}
+
+.ubadge{display:inline-flex;align-items:center;background:var(--bg2);border:1px solid var(--brd);border-radius:5px;padding:2px 7px;font-family:var(--mono);font-size:10px;color:var(--txt2);}
+
+/* MARGEM */
+.mbar{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden;width:80px;}
+.mfill{height:100%;border-radius:3px;}
+.fg{background:var(--grn);}
+.fy{background:var(--ora);}
+.fr{background:var(--red);}
+
+/* FT */
+.fth{display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap;background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;padding:17px 19px;margin-bottom:16px;}
+.fti{width:48px;height:48px;background:var(--red);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.ftn{font-family:var(--dsp);font-size:17px;font-weight:800;}
+.fts{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap;}
+.fts-lbl{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.7px;}
+.fts-v{font-family:var(--dsp);font-size:16px;font-weight:800;margin-top:2px;}
+
+.ir{display:grid;grid-template-columns:2fr 75px 75px 95px 85px 30px;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bg2);}
+.ir:last-child{border-bottom:none;}
+.irh{font-size:9.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);font-weight:600;padding:5px 0 9px;border-bottom:1.5px solid var(--brd);display:grid;grid-template-columns:2fr 75px 75px 95px 85px 30px;gap:9px;}
+.ir-nm{font-size:13px;font-weight:600;}
+.ir-cu{font-family:var(--mono);font-size:10.5px;color:var(--mut);}
+.ir-ct{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--grn);}
+.del{width:26px;height:26px;background:transparent;border:1.5px solid var(--brd);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);transition:all .15s;}
+.del:hover{background:#fdecea;border-color:var(--red);color:var(--red);}
+
+.fa-row{display:grid;grid-template-columns:2fr 85px 85px 1fr;gap:9px;align-items:end;padding:12px;background:var(--surf2);border:1.5px dashed var(--brd2);border-radius:9px;margin-top:9px;}
+
+/* PREC PIPELINE */
+.pp{display:flex;background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;overflow:hidden;margin-bottom:16px;flex-wrap:wrap;}
+.ppi{flex:1;min-width:130px;padding:13px 15px;border-right:1px solid var(--brd);position:relative;}
+.ppi:last-child{border-right:none;}
+.pp-num{font-family:var(--mono);font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.pp-lbl{font-size:11px;color:var(--mut2);margin-bottom:5px;}
+.pp-val{font-family:var(--dsp);font-size:17px;font-weight:800;}
+.pp-val.hl{color:var(--grn);}
+.pp-arr{position:absolute;right:-9px;top:50%;transform:translateY(-50%);width:18px;height:18px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;z-index:2;}
+
+/* SIM CARD */
+.scard{background:linear-gradient(135deg,var(--drk) 0%,var(--drk2) 100%);border:1.5px solid #3a3530;border-radius:15px;padding:22px;color:#fff;}
+.sc-title{font-family:var(--dsp);font-size:14px;font-weight:800;margin-bottom:14px;color:#fff;display:flex;align-items:center;gap:7px;}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);}
+.sr:last-child{border-bottom:none;}
+.sr-l{font-size:12px;color:rgba(255,255,255,.45);}
+.sr-v{font-family:var(--mono);font-size:12.5px;font-weight:600;color:#fff;}
+.sr.total .sr-l{color:#fff;font-weight:700;font-size:13px;}
+.sr.total .sr-v{font-size:19px;color:#3EFFC8;font-family:var(--dsp);font-weight:800;}
+.sr.hl2 .sr-v{color:#FFB547;}
+
+/* SLIDER */
+input[type=range]{width:100%;height:5px;appearance:none;background:var(--bg2);border-radius:3px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:var(--red);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+
+/* CHIP */
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--surf2);border:1.5px solid var(--brd);border-radius:20px;padding:5px 11px;font-size:12px;color:var(--txt2);cursor:pointer;transition:all .15s;}
+.chip:hover,.chip.on{border-color:var(--red);color:var(--red);background:#fdecea;}
+
+/* ALERTS */
+.alt{display:flex;gap:10px;align-items:flex-start;background:var(--surf);border:1.5px solid var(--brd);border-radius:11px;padding:11px 13px;margin-bottom:9px;}
+.alt.wn{border-left:3px solid var(--ora);}
+.alt.dg{border-left:3px solid var(--red);}
+.alt.inf{border-left:3px solid var(--grn);}
+.alt-ic{font-size:15px;margin-top:1px;flex-shrink:0;}
+.alt-t{font-size:13px;font-weight:600;margin-bottom:2px;}
+.alt-b{font-size:12px;color:var(--mut);}
+
+/* MODAL */
+.mov{position:fixed;inset:0;background:rgba(26,23,20,.65);display:none;align-items:center;justify-content:center;z-index:1000;padding:14px;}
+.mov.on{display:flex;}
+.mo{background:var(--surf);border:1.5px solid var(--brd);border-radius:18px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;animation:fu .2s ease;}
+.mo-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.mo-t{font-family:var(--dsp);font-size:18px;font-weight:800;}
+.mo-x{background:var(--surf2);border:1.5px solid var(--brd);border-radius:7px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--mut);}
+.cbox{background:var(--bg2);border:1.5px solid var(--brd);border-radius:11px;padding:13px 15px;}
+.cbox-f{font-family:var(--mono);font-size:11px;color:var(--mut);margin-bottom:7px;line-height:1.5;}
+.cbox-v{font-family:var(--dsp);font-size:21px;font-weight:800;color:var(--grn);}
+.cbox-lbl{font-size:10px;color:var(--mut);margin-top:2px;}
+
+/* COMBO INT */
+.cic{background:var(--surf);border:1.5px solid var(--brd);border-radius:13px;padding:17px 19px;}
+.cic-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;flex-wrap:wrap;gap:7px;}
+.cic-n{font-family:var(--dsp);font-size:15px;font-weight:800;}
+.cic-rows{display:flex;flex-direction:column;gap:6px;}
+.cic-row{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surf2);border-radius:7px;font-size:12px;flex-wrap:wrap;}
+.cic-row .qty{font-family:var(--mono);font-weight:700;min-width:22px;}
+.cic-row .nm{flex:1;}
+.cic-row .cu{font-family:var(--mono);font-size:11px;color:var(--mut);}
+.cic-tot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--brd);flex-wrap:wrap;gap:8px;}
+.cic-tot-lbl{font-size:10px;color:var(--mut);}
+.cic-tot-v{font-family:var(--dsp);font-size:15px;font-weight:800;color:var(--grn);}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 20px;color:var(--mut);}
+.ei{font-size:34px;margin-bottom:9px;opacity:.28;}
+.et{font-size:13px;font-weight:600;color:var(--txt2);margin-bottom:5px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:74px;right:14px;background:var(--drk);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:11px 15px;font-size:13px;font-weight:500;color:#fff;display:flex;align-items:center;gap:9px;z-index:2000;opacity:0;transform:translateY(7px);transition:all .3s;pointer-events:none;max-width:260px;}
+.toast.on{opacity:1;transform:translateY(0);}
+
+/* CARDAPIO ITEM */
+.ci{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bg2);flex-wrap:wrap;}
+.ci:last-child{border-bottom:none;}
+.ci-rk{width:21px;height:21px;background:var(--bg2);border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--mut);flex-shrink:0;}
+.ci-rk.tp{background:var(--red);color:#fff;}
+.ci-nm{font-size:13px;font-weight:600;flex:1;min-width:100px;}
+.ci-pr{font-family:var(--mono);font-size:12.5px;font-weight:600;}
+.ci-cu{font-family:var(--mono);font-size:11px;color:var(--mut);}
+
+hr{border:none;border-top:1.5px solid var(--brd);margin:16px 0;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px;}
+
+/* ── RESPONSIVE ── */
+@media(min-width:769px){
+  .sb{display:flex!important;}
+  .tb,.bn,.drw,.drw-ov{display:none!important;}
+  .toast{bottom:22px;right:22px;}
+}
+@media(max-width:768px){
+  .sb{display:none!important;}
+  .tb{display:flex!important;}
+  .bn{display:flex!important;}
+  .main{padding-bottom:calc(var(--bnh) + 8px);}
+  .scr{padding:14px 13px 16px;}
+  .ph{margin-bottom:14px;}
+  .pt{font-size:19px;}
+  .g2,.g3,.g4{grid-template-columns:1fr 1fr;}
+  .tbl-hide{display:none!important;}
+  .imc{display:block!important;}
+  .fts{margin-left:0;width:100%;}
+  .fts-v{text-align:left;}
+  .ir,.irh{grid-template-columns:1fr auto;}
+  .ir-hide{display:none!important;}
+  .fa-row{grid-template-columns:1fr 1fr;row-gap:9px;}
+  .fa-span{grid-column:1/-1;}
+  .pp{flex-direction:column;}
+  .ppi{border-right:none;border-bottom:1px solid var(--brd);}
+  .ppi:last-child{border-bottom:none;}
+  .pp-arr{display:none;}
+  .g2{grid-template-columns:1fr;}
+}
+@media(max-width:400px){
+  .g3,.g4{grid-template-columns:1fr 1fr;}
+  .fa-row{grid-template-columns:1fr;}
+}
+
+/* ── GERAR COMBO ── */
+.gc-stepper{display:flex;align-items:center;margin-bottom:22px;padding:16px 20px;background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;}
+.gc-step{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:52px;}
+.gc-step-n{width:28px;height:28px;border-radius:50%;background:var(--bg2);border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--mut);transition:all .2s;}
+.gc-step.on .gc-step-n{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 4px rgba(200,64,42,.15);}
+.gc-step.done .gc-step-n{background:var(--grn);border-color:var(--grn);color:#fff;}
+.gc-step-lbl{font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;transition:color .2s;}
+.gc-step.on .gc-step-lbl{color:var(--red);}
+.gc-step.done .gc-step-lbl{color:var(--grn);}
+.gc-step-line{flex:1;height:2px;background:var(--brd);margin:0 6px;margin-bottom:14px;transition:background .2s;}
+.gc-step-line.done{background:var(--grn);}
+
+.gc-panel{display:none;}
+.gc-panel.on{display:block;animation:fu .2s ease;}
+.gc-panel-hdr{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding:16px 20px;background:linear-gradient(135deg,var(--drk) 0%,var(--drk2) 100%);border-radius:14px;color:#fff;}
+.gc-panel-icon{width:46px;height:46px;background:rgba(255,255,255,.1);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.gc-panel-title{font-family:var(--dsp);font-size:18px;font-weight:800;color:#fff;}
+.gc-panel-sub{font-size:12px;color:rgba(255,255,255,.45);margin-top:2px;}
+
+/* STATUS BADGES */
+.status-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:20px;}
+.sb-excelente{background:#e8f4ed;color:var(--grn);}
+.sb-bom{background:#e7f3ff;color:var(--blu);}
+.sb-alerta{background:#fef3e7;color:var(--ora);}
+.sb-critico{background:#fdecea;color:var(--red);}
+
+/* MATRIZ */
+.mx-row{display:grid;grid-template-columns:180px 1fr 80px 80px 90px 90px 80px;gap:0;align-items:center;border-bottom:1px solid var(--bg2);padding:10px 14px;}
+.mx-row:last-child{border-bottom:none;}
+.mx-row:hover{background:var(--surf2);}
+.mx-hdr{background:var(--surf2);font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);font-weight:600;border-bottom:1.5px solid var(--brd);}
+.mx-bar-wrap{display:flex;align-items:center;gap:8px;}
+.mx-bar{height:8px;background:var(--bg2);border-radius:4px;flex:1;overflow:hidden;}
+.mx-bar-fill{height:100%;border-radius:4px;transition:width .4s ease;}
+
+/* OBJETIVO BTN */
+.gc-obj-btn{flex:1;min-width:140px;padding:14px 16px;background:var(--surf);border:1.5px solid var(--brd);border-radius:12px;cursor:pointer;transition:all .15s;text-align:center;}
+.gc-obj-btn:hover{border-color:var(--red);background:#fdecea;}
+.gc-obj-btn.on{border-color:var(--red);background:#fdecea;box-shadow:0 0 0 3px rgba(200,64,42,.1);}
+
+/* COMBO CARD GERADO */
+.gcomb{background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:all .15s;}
+.gcomb:hover{border-color:var(--red);box-shadow:0 4px 16px rgba(200,64,42,.08);}
+.gcomb-hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(135deg,var(--drk) 0%,var(--drk2) 100%);color:#fff;}
+.gcomb-score{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--dsp);font-size:16px;font-weight:800;color:#fff;flex-shrink:0;}
+.gcomb-nome{font-family:var(--dsp);font-size:15px;font-weight:800;color:#fff;}
+.gcomb-tag{font-size:10px;color:rgba(255,255,255,.45);margin-top:2px;}
+.gcomb-nums{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;}
+.gcomb-num-lbl{font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.7px;}
+.gcomb-num-val{font-family:var(--mono);font-size:14px;font-weight:700;color:#fff;margin-top:2px;}
+.gcomb-body{padding:14px 18px;}
+.gcomb-itens{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.gcomb-item{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surf2);border-radius:8px;font-size:12.5px;}
+.gcomb-item-qty{font-family:var(--mono);font-weight:700;color:var(--red);min-width:24px;}
+.gcomb-item-nome{flex:1;}
+.gcomb-item-custo{font-family:var(--mono);font-size:11px;color:var(--mut);}
+.gcomb-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1.5px solid var(--brd);flex-wrap:wrap;gap:8px;}
+.gcomb-preco-wrap{display:flex;align-items:center;gap:8px;}
+.gcomb-saved{background:#e8f4ed;color:var(--grn);border:1.5px solid var(--grn);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;display:none;}
+.gcomb-saved.on{display:inline-flex;align-items:center;gap:5px;}
+
+/* TICKET RESULTADO */
+.tk-card{background:linear-gradient(135deg,#0f2f1a 0%,#1a4a2a 100%);border:1.5px solid #2a6a3a;border-radius:16px;padding:22px;color:#fff;}
+.tk-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);}
+.tk-row:last-child{border-bottom:none;}
+.tk-lbl{font-size:12px;color:rgba(255,255,255,.5);}
+.tk-val{font-family:var(--mono);font-size:13px;font-weight:600;color:#fff;}
+.tk-highlight{font-family:var(--dsp);font-size:22px;font-weight:800;color:#3EFFC8;}
+.tk-delta{font-size:11px;color:#3EFFC8;font-weight:600;}
+
+@media(max-width:768px){
+  .gc-stepper{padding:12px 14px;}
+  .gc-step-lbl{display:none;}
+  .mx-row{grid-template-columns:1fr 1fr;gap:4px;}
+  .mx-hide{display:none!important;}
+  .gcomb-nums{gap:10px;}
+  .gc-obj-btn{min-width:120px;}
+}
+
+/* ── MOTOR V3 ── */
+.pd-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#0d3320,#164d2e);border:1.5px solid #2a7a4b;border-radius:8px;padding:5px 11px;font-family:var(--mono);font-size:12px;font-weight:700;color:#3EFFC8;}
+.pd-badge.warn{background:linear-gradient(135deg,#3d1a00,#5a2800);border-color:#e07b2a;color:#FFB547;}
+.pd-badge.bad{background:linear-gradient(135deg,#3d0500,#5a0800);border-color:var(--red);color:#ff7c6e;}
+
+.lucro-extra-banner{background:linear-gradient(135deg,#0d1f0d 0%,#0a2a1a 50%,#0d1f0d 100%);border:2px solid #2a7a4b;border-radius:16px;padding:20px 24px;margin-bottom:16px;position:relative;overflow:hidden;}
+.lucro-extra-banner::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(62,255,200,.12) 0%,transparent 70%);}
+.leb-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(62,255,200,.5);font-weight:700;margin-bottom:4px;}
+.leb-valor{font-family:var(--dsp);font-size:32px;font-weight:800;color:#3EFFC8;line-height:1;}
+.leb-sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:5px;}
+.leb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.leb-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:11px 14px;}
+.leb-item-lbl{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;}
+.leb-item-val{font-family:var(--mono);font-size:14px;font-weight:700;color:#fff;}
+
+.dna-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:3px 8px;border-radius:20px;background:#1a0a0a;border:1px solid var(--red);color:#ff9980;}
+.dna-ok{background:#0a1a0a;border-color:#2a7a4b;color:#7ee8a2;}
+.score-ring{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--dsp);font-size:15px;font-weight:800;color:#fff;flex-shrink:0;border:3px solid;}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="auth">
+<div class="a-card">
+  <div class="a-logo">
+    <div class="a-logo-box">🍔</div>
+    <div><div class="a-logo-name">PuxaCombo</div><div class="a-logo-sub">Motor de Combos</div></div>
+  </div>
+  <div class="a-tag">Combos inteligentes para qualquer restaurante</div>
+  <div class="a-tabs">
+    <div class="a-tab on" id="tab-l" onclick="swTab('l')">Entrar</div>
+    <div class="a-tab" id="tab-c" onclick="swTab('c')">Cadastrar</div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="form-login" class="a-form">
+    <div id="le" class="a-err">E-mail ou senha incorretos.</div>
+    <div>
+      <label class="a-lbl">E-mail</label>
+      <div class="a-iw"><span class="a-ico">📧</span><input class="a-inp" type="email" id="li-em" placeholder="seu@restaurante.com" autocomplete="email" onkeydown="if(event.key==='Enter')fazerLogin()"></div>
+    </div>
+    <div>
+      <label class="a-lbl">Senha</label>
+      <div class="a-iw"><span class="a-ico">🔒</span><input class="a-inp" type="password" id="li-pw" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')fazerLogin()"><span class="a-eye" onclick="tgSenha('li-pw',this)">👁</span></div>
+    </div>
+    <button class="a-btn" onclick="fazerLogin()">Entrar no PuxaCombo →</button>
+    <div class="a-div">ou</div>
+    <div class="a-lnk" onclick="swTab('c')">Não tem conta? Cadastre-se grátis</div>
+    <div style="text-align:center;font-size:11px;color:rgba(255,255,255,.2);margin-top:4px;">Demo: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9df9f8f0f2ddede8e5fcb3fef2f0">[email&#160;protected]</a> / 123456</div>
+  </div>
+
+  <!-- CADASTRO -->
+  <div id="form-cad" class="a-form hide">
+    <div id="ce" class="a-err"></div>
+    <div id="cs" class="a-ok">✅ Conta criada! Você já pode entrar.</div>
+    <div>
+      <label class="a-lbl">Nome do Restaurante</label>
+      <div class="a-iw"><span class="a-ico">🍽️</span><input class="a-inp" type="text" id="c-rest" placeholder="Ex: Açaí do João, Marmitas da Maria..." autocomplete="organization"></div>
+    </div>
+    <div>
+      <label class="a-lbl">Seu Nome</label>
+      <div class="a-iw"><span class="a-ico">👤</span><input class="a-inp" type="text" id="c-nome" placeholder="Nome completo" autocomplete="name"></div>
+    </div>
+    <div>
+      <label class="a-lbl">E-mail</label>
+      <div class="a-iw"><span class="a-ico">📧</span><input class="a-inp" type="email" id="c-em" placeholder="seu@restaurante.com" autocomplete="email"></div>
+    </div>
+    <div>
+      <label class="a-lbl">Senha</label>
+      <div class="a-iw"><span class="a-ico">🔒</span><input class="a-inp" type="password" id="c-pw" placeholder="Mínimo 6 caracteres" autocomplete="new-password" oninput="chkStr(this.value)"><span class="a-eye" onclick="tgSenha('c-pw',this)">👁</span></div>
+      <div class="a-bar"><div class="a-bar-fill" id="sbar"></div></div>
+    </div>
+    <div>
+      <label class="a-lbl">Confirmar Senha</label>
+      <div class="a-iw"><span class="a-ico">🔒</span><input class="a-inp" type="password" id="c-cf" placeholder="Repita a senha" autocomplete="new-password"></div>
+    </div>
+    <button class="a-btn" onclick="fazerCadastro()">Criar conta grátis →</button>
+    <div class="a-lnk" onclick="swTab('l')">Já tenho conta → Entrar</div>
+  </div>
+</div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+<!-- TOP BAR -->
+<div class="tb">
+  <button class="tb-menu" onclick="openDrw()">☰</button>
+  <div class="tb-title" id="tb-title">Insumos</div>
+  <button class="tb-user" id="tb-u" onclick="tgDrop()">S</button>
+</div>
+
+<!-- USER DROP -->
+<div class="udrop" id="udrop">
+  <div style="display:flex;align-items:center;gap:9px;padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:4px;">
+    <div style="width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--dsp);font-size:12px;font-weight:800;color:#fff;" id="dd-av">S</div>
+    <div><div style="font-size:12px;font-weight:600;color:#fff;" id="dd-nm">Demo</div><div style="font-size:10px;color:rgba(255,255,255,.3);" id="dd-em"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4723222a280737323f266924282a">[email&#160;protected]</a></div></div>
+  </div>
+  <div class="udi" onclick="closeDrop();nav('dashboard')"><span class="ud-ic">⚡</span> Dashboard</div>
+  <div class="ud-sep"></div>
+  <div class="udi" style="color:#ff6b6b;" onclick="fazerLogout()"><span class="ud-ic">🚪</span> Sair da conta</div>
+</div>
+
+<div class="ab">
+<!-- SIDEBAR DESKTOP -->
+<nav class="sb" id="sb">
+  <div class="sb-top">
+    <div class="sb-logo"><div class="sb-logo-box">🍽️</div><div><div class="sb-logo-name">PuxaCombo</div><div style="font-size:9px;color:rgba(255,255,255,.3);letter-spacing:1.5px;text-transform:uppercase;">Motor de combos</div></div></div>
+    <div class="sb-mod"><div class="sb-dot"></div> Insumos & Fichas</div>
+  </div>
+  <div class="sb-info"><div class="sb-rest" id="sb-rest">Carregando...</div><div class="sb-hi" id="sb-hi">Olá!</div></div>
+  <div class="nb-sep"></div>
+  <div class="nb-gl">Principal</div>
+  <div class="ni" onclick="nav('dashboard')"><span class="ni-ic">⚡</span> Dashboard</div>
+  <div class="ni" onclick="nav('cardapio')"><span class="ni-ic">🍽️</span> Cardápio</div>
+  <div class="nb-sep"></div>
+  <div class="nb-gl">Módulo Custos</div>
+  <div class="ni on" onclick="nav('insumos')"><span class="ni-ic">🥩</span> Insumos <span class="ni-badge" id="badge-insumos">8</span></div>
+  <div class="ni" onclick="nav('ficha')"><span class="ni-ic">📋</span> Ficha Técnica</div>
+  <div class="ni" onclick="nav('precificacao')"><span class="ni-ic">🧮</span> Precificação</div>
+  <div class="ni" onclick="nav('simulador')"><span class="ni-ic">🔬</span> Simulador</div>
+  <div class="nb-sep"></div>
+  <div class="nb-gl">Combos</div>
+  <div class="ni" onclick="nav('gerarcombo')"><span class="ni-ic">⚡</span> Gerar Combo</div>
+  <div class="ni" onclick="nav('integracaocombos')"><span class="ni-ic">🔗</span> Integração Combos</div>
+  <div class="nb-sep"></div>
+  <div class="nb-gl">Parâmetros</div>
+  <div class="sb-cfg">
+    <div class="cfg-r"><span class="cfg-l">Taxa App (%)</span><input class="cfg-in" type="number" id="cfg-app" value="27" min="0" max="50" onchange="recalc()"></div>
+    <div class="cfg-r"><span class="cfg-l">CMV Alvo (%)</span><input class="cfg-in" type="number" id="cfg-cmv" value="32" min="10" max="60" onchange="recalc()"></div>
+    <div class="cfg-r" style="margin-bottom:0;"><span class="cfg-l">Desperdício (%)</span><input class="cfg-in" type="number" id="cfg-desp" value="8" min="0" max="30" onchange="recalc()"></div>
+  </div>
+  <div class="sb-usr">
+    <div class="sb-ur" onclick="tgDrop()">
+      <div class="sb-av" id="sb-av">S</div>
+      <div><div class="sb-nm" id="sb-nm">Demo</div><div class="sb-rl">Proprietário</div></div>
+      <div class="sb-out" onclick="event.stopPropagation();fazerLogout()">Sair</div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="mc">
+
+<!-- DASHBOARD -->
+<div class="scr on" id="scr-dashboard">
+  <div class="ph"><div><div class="bc">Puxa Combo <span>/ Dashboard</span></div><div class="pt">Visão Geral</div><div class="ps">Saúde financeira do cardápio</div></div><button class="btn btn-p btn-sm" onclick="nav('insumos')">+ Insumo</button></div>
+  <div class="g4" style="margin-bottom:14px;" id="d-kpis"></div>
+  <div class="g2"><div class="card"><div class="ct">⚠️ Alertas</div><div id="d-alt"></div></div><div class="card"><div class="ct">🏆 Produtos</div><div id="d-rank"></div></div></div>
+</div>
+
+<!-- INSUMOS -->
+<div class="scr" id="scr-insumos">
+  <div class="ph"><div><div class="bc">Puxa Combo <span>/ Insumos</span></div><div class="pt">Insumos</div><div class="ps" id="ins-sub">8 insumos</div></div><button class="btn btn-p btn-sm" onclick="openMoIns()">+ Novo</button></div>
+  <div style="background:var(--surf);border:1.5px solid var(--brd);border-radius:10px;padding:10px 14px;margin-bottom:13px;display:flex;align-items:center;gap:10px;">
+    <div style="font-size:18px;">💡</div>
+    <div style="font-size:12px;color:var(--txt2);">Os dados abaixo são <strong>exemplos de demonstração</strong>. Apague-os e cadastre os insumos do seu negócio — açaí, salgados, marmitas, lanches ou qualquer segmento.</div>
+  </div>
+  <div style="display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap;" id="ins-flt">
+    <div class="chip on" onclick="fltIns('todos',this)">Todos</div>
+  </div>
+  <div id="ins-mob"></div>
+  <div class="card tbl-hide" style="padding:0;overflow:hidden;"><div class="tw"><table class="tbl"><thead><tr><th>Insumo</th><th>Categoria</th><th>Compra</th><th>Preço</th><th>Base</th><th>Custo Unit.</th><th>Ações</th></tr></thead><tbody id="ins-tb"></tbody></table></div></div>
+</div>
+
+<!-- FICHA -->
+<div class="scr" id="scr-ficha">
+  <div class="ph"><div><div class="bc">Puxa Combo <span>/ Ficha Técnica</span></div><div class="pt">Ficha Técnica</div></div><select class="fi" id="ft-sel" style="width:200px;font-size:13px;" onchange="rFicha()"></select></div>
+  <div id="ft-hd"></div>
+  <div class="card" style="margin-bottom:13px;">
+    <div class="ct">🧪 Ingredientes</div>
+    <div class="irh"><div>Insumo</div><div>Qtd</div><div class="ir-hide">Un.</div><div class="ir-hide">Custo Unit.</div><div>Total</div><div></div></div>
+    <div id="ft-list"></div>
+    <div class="fa-row">
+      <div style="display:flex;flex-direction:column;gap:5px;" class="fa-span">
+        <label class="fl">Insumo</label>
+        <select class="fi" id="fa-ins" style="font-size:13px;padding:8px 11px;"></select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="fl">Quantidade</label>
+        <input class="fi" type="number" id="fa-qty" placeholder="100" style="font-size:13px;padding:8px 11px;" oninput="updFaPrev()">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="fl">Unidade</label>
+        <select class="fi" id="fa-un" style="font-size:13px;padding:8px 11px;" onchange="updFaPrev()"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option><option value="un">un</option></select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label class="fl">Custo calc.</label>
+        <div class="fc" id="fa-prev" style="padding:8px 11px;">—</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="btn btn-p btn-sm" onclick="addIng()">+ Adicionar</button></div>
+  </div>
+  <div id="ft-res"></div>
+</div>
+
+<!-- PRECIFICAÇÃO -->
+<div class="scr" id="scr-precificacao">
+  <div class="ph"><div><div class="bc">Puxa Combo <span>/ Precificação</span></div><div class="pt">Precificação</div><div class="ps">Custo → Desp → App → CMV → Preço</div></div><select class="fi" id="prec-sel" style="width:200px;font-size:13px;" onchange="rPrec()"></select></div>
+  <div id="prec-pp"></div>
+  <div class="g2" style="margin-top:14px;">
+    <div class="card">
+      <div class="ct">⚙️ Parâmetros</div>
+      <div style="display:flex;flex-direction:column;gap:13px;">
+        <div><label class="fl">Taxa Desperdício</label><div style="display:flex;align-items:center;gap:8px;margin-top:5px;"><input type="range" id="p-desp" min="0" max="30" value="8" oninput="syncPrec('desp',this.value)"><span class="fc" style="padding:5px 9px;min-width:46px;text-align:center;" id="p-desp-v">8%</span></div></div>
+        <div><label class="fl">Taxa App / iFood</label><div style="display:flex;align-items:center;gap:8px;margin-top:5px;"><input type="range" id="p-app" min="0" max="40" value="27" oninput="syncPrec('app',this.value)"><span class="fc" style="padding:5px 9px;min-width:46px;text-align:center;" id="p-app-v">27%</span></div></div>
+        <div><label class="fl">CMV Alvo</label><div style="display:flex;align-items:center;gap:8px;margin-top:5px;"><input type="range" id="p-cmv" min="15" max="55" value="32" oninput="syncPrec('cmv',this.value)"><span class="fc" style="padding:5px 9px;min-width:46px;text-align:center;" id="p-cmv-v">32%</span></div></div>
+        <div><label class="fl">Preço Manual (opcional)</label><input class="fi" type="number" id="p-man" placeholder="ex: 35,90" oninput="rPrec()"></div>
+      </div>
+    </div>
+    <div id="prec-res"></div>
+  </div>
+</div>
+
+<!-- SIMULADOR -->
+<div class="scr" id="scr-simulador">
+  <div class="ph"><div><div class="bc">Puxa Combo <span>/ Simulador</span></div><div class="pt">Simulador</div><div class="ps">Compare cenários de precificação</div></div></div>
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:13px;"><div class="ct">🎯 Produto</div><select class="fi" id="sim-sel" onchange="rSim()"></select></div>
+      <div class="card">
+        <div class="ct">⚙️ Variáveis</div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:11px;color:var(--mut);">Desperdício</span><span style="font-family:var(--mono);font-size:12px;font-weight:600;" id="s-dv">8%</span></div><input type="range" id="s-desp" min="0" max="30" value="8" oninput="document.getElementById('s-dv').textContent=this.value+'%';rSim()"></div>
+        <hr><div><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:11px;color:var(--mut);">Taxa App</span><span style="font-family:var(--mono);font-size:12px;font-weight:600;" id="s-av">27%</span></div><input type="range" id="s-app" min="0" max="40" value="27" oninput="document.getElementById('s-av').textContent=this.value+'%';rSim()"></div>
+        <hr><div><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:11px;color:var(--mut);">CMV Alvo</span><span style="font-family:var(--mono);font-size:12px;font-weight:600;" id="s-cv">32%</span></div><input type="range" id="s-cmv" min="15" max="55" value="32" oninput="document.getElementById('s-cv').textContent=this.value+'%';rSim()"></div>
+      </div>
+    </div>
+    <div id="sim-res"></div>
+  </div>
+</div>
+
+<!-- CARDÁPIO -->
+<div class="scr" id="scr-cardapio">
+  <div class="ph"><div><div class="bc">Puxa Combo <span>/ Cardápio</span></div><div class="pt">Visão do Cardápio</div></div></div>
+  <div class="g4" style="margin-bottom:14px;" id="cp-kpis"></div>
+  <div class="card"><div class="ct">🍽️ Todos os Produtos</div><div id="cp-list"></div></div>
+</div>
+
+<!-- GERAR COMBO -->
+<div class="scr" id="scr-gerarcombo">
+  <div class="ph">
+    <div>
+      <div class="bc">Puxa Combo <span>/ Gerar Combo</span></div>
+      <div class="pt">Gerar Combo</div>
+      <div class="ps">Analisa cardápio → margem → combos lucrativos → ticket médio</div>
+    </div>
+  </div>
+
+  <!-- STEPPER -->
+  <div class="gc-stepper" id="gc-stepper">
+    <div class="gc-step on" id="step-dot-1" onclick="goStep(1)"><span class="gc-step-n">1</span><span class="gc-step-lbl">Análise</span></div>
+    <div class="gc-step-line"></div>
+    <div class="gc-step" id="step-dot-2" onclick="goStep(2)"><span class="gc-step-n">2</span><span class="gc-step-lbl">Margem</span></div>
+    <div class="gc-step-line"></div>
+    <div class="gc-step" id="step-dot-3" onclick="goStep(3)"><span class="gc-step-n">3</span><span class="gc-step-lbl">Combos</span></div>
+    <div class="gc-step-line"></div>
+    <div class="gc-step" id="step-dot-4" onclick="goStep(4)"><span class="gc-step-n">4</span><span class="gc-step-lbl">Ticket</span></div>
+  </div>
+
+  <!-- STEP 1: ANÁLISE DO CARDÁPIO -->
+  <div class="gc-panel on" id="gc-step-1">
+    <div class="gc-panel-hdr">
+      <div class="gc-panel-icon">🍽️</div>
+      <div>
+        <div class="gc-panel-title">Análise do Cardápio</div>
+        <div class="gc-panel-sub">Visão completa de custo real vs. preço de venda de cada produto</div>
+      </div>
+    </div>
+
+    <div class="g4" id="gc1-kpis" style="margin-bottom:16px;"></div>
+
+    <!-- Diagnóstico rápido -->
+    <div class="g2" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="ct">🚨 Produtos com problema</div>
+        <div id="gc1-problemas"></div>
+      </div>
+      <div class="card">
+        <div class="ct">⭐ Melhores para combo</div>
+        <div id="gc1-melhores"></div>
+      </div>
+    </div>
+
+    <!-- Tabela completa -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:16px 18px 12px;border-bottom:1.5px solid var(--brd);display:flex;align-items:center;justify-content:space-between;">
+        <div class="ct" style="margin:0;">📋 Todos os Produtos</div>
+        <div style="display:flex;gap:6px;">
+          <div class="chip on" id="gc-ord-mg" onclick="gcSortBy('mg',this)" style="font-size:11px;padding:4px 10px;">Por Margem</div>
+          <div class="chip" id="gc-ord-lu" onclick="gcSortBy('lu',this)" style="font-size:11px;padding:4px 10px;">Por Lucro</div>
+          <div class="chip" id="gc-ord-ct" onclick="gcSortBy('ct',this)" style="font-size:11px;padding:4px 10px;">Por Custo</div>
+        </div>
+      </div>
+      <div class="tw">
+        <table class="tbl" id="gc1-table">
+          <thead><tr>
+            <th>Produto</th>
+            <th>Tipo</th>
+            <th>Custo Real</th>
+            <th>Preço Venda</th>
+            <th>Lucro Unit.</th>
+            <th>Margem</th>
+            <th>Status</th>
+          </tr></thead>
+          <tbody id="gc1-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-p" onclick="goStep(2)">Calcular Margens →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: MARGEM DETALHADA -->
+  <div class="gc-panel" id="gc-step-2">
+    <div class="gc-panel-hdr">
+      <div class="gc-panel-icon">🧮</div>
+      <div>
+        <div class="gc-panel-title">Análise de Margens</div>
+        <div class="gc-panel-sub">Entenda onde está o dinheiro — e onde está o risco</div>
+      </div>
+    </div>
+
+    <!-- Matriz de lucratividade -->
+    <div class="card" style="margin-bottom:14px;">
+      <div class="ct">📊 Matriz de Lucratividade</div>
+      <div id="gc2-matrix"></div>
+    </div>
+
+    <!-- CMV e parâmetros -->
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="card">
+        <div class="ct">⚙️ Ajustar Parâmetros</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><label class="fl">Taxa App</label><span class="fc" style="padding:4px 9px;font-size:12px;" id="gc2-app-v">27%</span></div>
+            <input type="range" id="gc2-app" min="0" max="40" value="27" oninput="document.getElementById('gc2-app-v').textContent=this.value+'%';rGc2()">
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><label class="fl">CMV Alvo</label><span class="fc" style="padding:4px 9px;font-size:12px;" id="gc2-cmv-v">32%</span></div>
+            <input type="range" id="gc2-cmv" min="15" max="55" value="32" oninput="document.getElementById('gc2-cmv-v').textContent=this.value+'%';rGc2()">
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><label class="fl">Desperdício</label><span class="fc" style="padding:4px 9px;font-size:12px;" id="gc2-desp-v">8%</span></div>
+            <input type="range" id="gc2-desp" min="0" max="30" value="8" oninput="document.getElementById('gc2-desp-v').textContent=this.value+'%';rGc2()">
+          </div>
+        </div>
+      </div>
+      <div id="gc2-resumo"></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:4px;">
+      <button class="btn btn-s" onclick="goStep(1)">← Voltar</button>
+      <button class="btn btn-p" onclick="goStep(3)">Gerar Combos →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: GERAÇÃO DE COMBOS -->
+  <div class="gc-panel" id="gc-step-3">
+    <div class="gc-panel-hdr">
+      <div class="gc-panel-icon">⚡</div>
+      <div>
+        <div class="gc-panel-title">Combos Lucrativos</div>
+        <div class="gc-panel-sub">Motor automático — combos gerados pelo PuxaCombo com base no seu cardápio real</div>
+      </div>
+    </div>
+
+    <!-- Objetivo -->
+    <div class="card" style="margin-bottom:14px;">
+      <div class="ct">🎯 Qual o objetivo do combo?</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="gc3-objetivos">
+        <div class="gc-obj-btn on" data-obj="lucro" onclick="selObj(this)">
+          <div style="font-size:20px;">💰</div>
+          <div style="font-weight:700;font-size:13px;">Maximizar Lucro</div>
+          <div style="font-size:11px;color:var(--mut);">Maior margem possível</div>
+        </div>
+        <div class="gc-obj-btn" data-obj="conversao" onclick="selObj(this)">
+          <div style="font-size:20px;">🔄</div>
+          <div style="font-weight:700;font-size:13px;">Aumentar Conversão</div>
+          <div style="font-size:11px;color:var(--mut);">Mais pedidos, menos atrito</div>
+        </div>
+        <div class="gc-obj-btn" data-obj="giro" onclick="selObj(this)">
+          <div style="font-size:20px;">🔃</div>
+          <div style="font-weight:700;font-size:13px;">Girar Estoque</div>
+          <div style="font-size:11px;color:var(--mut);">Usar itens parados</div>
+        </div>
+        <div class="gc-obj-btn" data-obj="ticket" onclick="selObj(this)">
+          <div style="font-size:20px;">📈</div>
+          <div style="font-weight:700;font-size:13px;">Subir Ticket Médio</div>
+          <div style="font-size:11px;color:var(--mut);">Adicionar percepção de valor</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Combos gerados -->
+    <div id="gc3-combos"></div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:16px;">
+      <button class="btn btn-s" onclick="goStep(2)">← Voltar</button>
+      <button class="btn btn-p" onclick="goStep(4)">Ver Impacto no Ticket →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: TICKET MÉDIO -->
+  <div class="gc-panel" id="gc-step-4">
+    <div class="gc-panel-hdr">
+      <div class="gc-panel-icon">📈</div>
+      <div>
+        <div class="gc-panel-title">Impacto no Ticket Médio</div>
+        <div class="gc-panel-sub">Quanto cada combo acrescenta no faturamento e no lucro diário</div>
+      </div>
+    </div>
+
+    <div id="gc4-lucro-extra"></div>
+    <div class="g4" id="gc4-kpis" style="margin-bottom:16px;"></div>
+
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="card">
+        <div class="ct">📅 Simulação de Vendas</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label class="fl">Pedidos/dia (sem combo)</label>
+            <input class="fi" type="number" id="gc4-pedidos" value="30" min="1" oninput="rGc4()" style="margin-top:5px;">
+          </div>
+          <div>
+            <label class="fl">% clientes que aceitam combo</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:5px;">
+              <input type="range" id="gc4-aceitacao" min="5" max="80" value="35" oninput="document.getElementById('gc4-ac-v').textContent=this.value+'%';rGc4()">
+              <span class="fc" style="padding:4px 9px;font-size:12px;" id="gc4-ac-v">35%</span>
+            </div>
+          </div>
+          <div>
+            <label class="fl">Dias por mês de operação</label>
+            <input class="fi" type="number" id="gc4-dias" value="26" min="1" max="31" oninput="rGc4()" style="margin-top:5px;">
+          </div>
+        </div>
+      </div>
+      <div id="gc4-resultado"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="ct">🏆 Combos Salvos</div>
+      <div id="gc4-combos-salvos"></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:4px;">
+      <button class="btn btn-s" onclick="goStep(3)">← Voltar</button>
+      <button class="btn btn-p" onclick="salvarTodosCombos()">✅ Salvar Combos no Sistema</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- INTEGRAÇÃO -->
+<div class="scr" id="scr-integracaocombos">
+  <div class="ph"><div><div class="bc">Puxa Combo <span>/ Combos</span></div><div class="pt">Integração Combos</div><div class="ps">Custos reais nos combos</div></div></div>
+  <div class="alt inf" style="margin-bottom:14px;"><div class="alt-ic">💡</div><div><div class="alt-t">Integração automática ativa</div><div class="alt-b">Fichas técnicas alimentam custoTotalCombo, precoSugeridoCombo e lucroCombo.</div></div></div>
+  <div class="g2" id="ci-grid"></div>
+</div>
+
+</main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bn" id="bn">
+  <div class="bni on" onclick="navM('dashboard',this)"><div class="bni-ico">⚡</div><div class="bni-lbl">Início</div></div>
+  <div class="bni" onclick="navM('insumos',this)"><div class="bni-ico">🥩</div><div class="bni-lbl">Insumos</div></div>
+  <div class="bni bn-fab" onclick="openMoIns()"><div class="bni-ico">+</div></div>
+  <div class="bni" onclick="navM('ficha',this)"><div class="bni-ico">📋</div><div class="bni-lbl">Ficha</div></div>
+  <div class="bni" onclick="navM('simulador',this)"><div class="bni-ico">🔬</div><div class="bni-lbl">Simular</div></div>
+</nav>
+
+<!-- DRAWER MOBILE -->
+<div class="drw-ov" id="drw-ov" onclick="closeDrw()"></div>
+<nav class="drw" id="drw">
+  <div class="sb-top"><div class="sb-logo"><div class="sb-logo-box">🍽️</div><div><div class="sb-logo-name">PuxaCombo</div><div style="font-size:9px;color:rgba(255,255,255,.3);letter-spacing:1.5px;text-transform:uppercase;">Motor de combos</div></div></div><div class="sb-mod"><div class="sb-dot"></div> Insumos & Fichas</div></div>
+  <div class="sb-info"><div class="sb-rest" id="drw-rest">Carregando...</div><div class="sb-hi" id="drw-hi">Olá!</div></div>
+  <div class="nb-sep"></div>
+  <div class="nb-gl">Principal</div>
+  <div class="ni" onclick="navDrw('dashboard')"><span class="ni-ic">⚡</span> Dashboard</div>
+  <div class="ni" onclick="navDrw('cardapio')"><span class="ni-ic">🍽️</span> Cardápio</div>
+  <div class="nb-sep"></div>
+  <div class="nb-gl">Módulo Custos</div>
+  <div class="ni" onclick="navDrw('insumos')"><span class="ni-ic">🥩</span> Insumos</div>
+  <div class="ni" onclick="navDrw('ficha')"><span class="ni-ic">📋</span> Ficha Técnica</div>
+  <div class="ni" onclick="navDrw('precificacao')"><span class="ni-ic">🧮</span> Precificação</div>
+  <div class="ni" onclick="navDrw('simulador')"><span class="ni-ic">🔬</span> Simulador</div>
+  <div class="nb-sep"></div>
+  <div class="nb-gl">Combos</div>
+  <div class="ni" onclick="navDrw('gerarcombo')"><span class="ni-ic">⚡</span> Gerar Combo</div>
+  <div class="ni" onclick="navDrw('integracaocombos')"><span class="ni-ic">🔗</span> Integração Combos</div>
+  <div class="nb-sep"></div>
+  <div class="nb-gl">Parâmetros</div>
+  <div class="sb-cfg">
+    <div class="cfg-r"><span class="cfg-l">Taxa App (%)</span><input class="cfg-in" type="number" value="27" onchange="document.getElementById('cfg-app').value=this.value;recalc()"></div>
+    <div class="cfg-r"><span class="cfg-l">CMV Alvo (%)</span><input class="cfg-in" type="number" value="32" onchange="document.getElementById('cfg-cmv').value=this.value;recalc()"></div>
+    <div class="cfg-r"><span class="cfg-l">Desperdício (%)</span><input class="cfg-in" type="number" value="8" onchange="document.getElementById('cfg-desp').value=this.value;recalc()"></div>
+  </div>
+  <div style="margin-top:auto;padding:14px 16px;border-top:1px solid rgba(255,255,255,.07);">
+    <button class="a-btn" style="padding:10px;" onclick="fazerLogout()">🚪 Sair da conta</button>
+  </div>
+</nav>
+
+</div>
+
+<!-- MODAL INSUMO -->
+<div class="mov" id="mo-ins" onclick="closeMoOv(event,'mo-ins')">
+<div class="mo">
+  <div class="mo-h"><div class="mo-t" id="mo-ins-t">+ Novo Insumo</div><div class="mo-x" onclick="closeMo('mo-ins')">✕</div></div>
+  <div class="fg" style="margin-bottom:13px;">
+    <div style="display:flex;flex-direction:column;gap:5px;"><label class="fl">Nome do Insumo</label><input class="fi" type="text" id="mi-nm" placeholder="Ex: Carne bovina 80/20"></div>
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <label class="fl">Categoria <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--mut2);font-size:10px;">(digite ou escolha)</span></label>
+      <input class="fi" list="cat-list" id="mi-cat" placeholder="Ex: Base, Proteína, Fruta, Molho..." autocomplete="off">
+      <datalist id="cat-list">
+        <option value="Base">
+        <option value="Proteína">
+        <option value="Carboidrato">
+        <option value="Acompanhamento">
+        <option value="Fruta">
+        <option value="Cobertura">
+        <option value="Molho">
+        <option value="Bebida">
+        <option value="Embalagem">
+        <option value="Tempero">
+        <option value="Laticínio">
+        <option value="Outros">
+      </datalist>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;" id="cat-chips">
+        <span class="chip" style="font-size:10px;padding:3px 8px;" onclick="setCat('Base')">Base</span>
+        <span class="chip" style="font-size:10px;padding:3px 8px;" onclick="setCat('Proteína')">Proteína</span>
+        <span class="chip" style="font-size:10px;padding:3px 8px;" onclick="setCat('Fruta')">Fruta</span>
+        <span class="chip" style="font-size:10px;padding:3px 8px;" onclick="setCat('Bebida')">Bebida</span>
+        <span class="chip" style="font-size:10px;padding:3px 8px;" onclick="setCat('Molho')">Molho</span>
+        <span class="chip" style="font-size:10px;padding:3px 8px;" onclick="setCat('Embalagem')">Embalagem</span>
+      </div>
+    </div>
+    <div class="fg fg2" style="gap:9px;">
+      <div style="display:flex;flex-direction:column;gap:5px;"><label class="fl">Unidade</label><select class="fi" id="mi-un" onchange="updMoCa()"><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="un">un</option></select></div>
+      <div style="display:flex;flex-direction:column;gap:5px;"><label class="fl">Quantidade</label><input class="fi" type="number" id="mi-qt" placeholder="1" value="1" oninput="updMoCa()"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px;"><label class="fl">Preço de Compra (R$)</label><input class="fi" type="number" id="mi-pr" placeholder="0,00" step="0.01" oninput="updMoCa()"></div>
+  </div>
+  <div class="cbox" style="margin-bottom:14px;">
+    <div class="cbox-f" id="mo-fml">custo unitário = preço ÷ quantidade convertida</div>
+    <div class="cbox-v" id="mo-cu">R$ —</div>
+    <div class="cbox-lbl" id="mo-lbl">por unidade base</div>
+  </div>
+  <div style="display:flex;gap:9px;">
+    <button class="btn btn-s" style="flex:1;justify-content:center;" onclick="closeMo('mo-ins')">Cancelar</button>
+    <button class="btn btn-p" style="flex:1;justify-content:center;" onclick="salvarIns()">Salvar</button>
+  </div>
+  <input type="hidden" id="mi-id" value="">
+</div>
+</div>
+
+<div class="toast" id="toast">✅ <span id="toast-msg">Salvo!</span></div>
+
+<script>
+// ── AUTH DATA ──
+let users=[{email:'demo'+'@'+'puxa.com',senha:'123456',nome:'Demo',restaurante:'Meu Restaurante'}];
+let logado=null;
+
+function swTab(t){
+  ['l','c'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('on',x===t));
+  document.getElementById('form-login').classList.toggle('hide', t!=='l');
+  document.getElementById('form-cad').classList.toggle('hide', t!=='c');
+  ['le','ce','cs'].forEach(id=>document.getElementById(id).classList.remove('on'));
+}
+function tgSenha(id,btn){const e=document.getElementById(id);e.type=e.type==='password'?'text':'password';btn.textContent=e.type==='password'?'👁':'🙈';}
+function chkStr(v){const b=document.getElementById('sbar');let s=0;if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;b.style.width=['0%','20%','40%','65%','82%','100%'][s];b.style.background=['','#c8402a','#e07b2a','#e0c32a','#2a7a4b','#1d5fa8'][s];}
+
+function fazerLogin(){
+  const em=document.getElementById('li-em').value.trim().toLowerCase();
+  const pw=document.getElementById('li-pw').value;
+  const err=document.getElementById('le');
+  if(!em||!pw){err.textContent='Preencha e-mail e senha.';err.classList.add('on');return;}
+  const u=users.find(x=>x.email===em&&x.senha===pw);
+  if(!u){err.classList.add('on');return;}
+  err.classList.remove('on');logado=u;entrarApp(u);
+}
+function fazerCadastro(){
+  const rest=document.getElementById('c-rest').value.trim();
+  const nome=document.getElementById('c-nome').value.trim();
+  const em=document.getElementById('c-em').value.trim().toLowerCase();
+  const pw=document.getElementById('c-pw').value;
+  const cf=document.getElementById('c-cf').value;
+  const err=document.getElementById('ce');const ok=document.getElementById('cs');
+  err.classList.remove('on');ok.classList.remove('on');
+  if(!rest||!nome||!em||!pw){err.textContent='Preencha todos os campos.';err.classList.add('on');return;}
+  if(pw.length<6){err.textContent='Senha mínima: 6 caracteres.';err.classList.add('on');return;}
+  if(pw!==cf){err.textContent='As senhas não coincidem.';err.classList.add('on');return;}
+  if(users.find(u=>u.email===em)){err.textContent='E-mail já cadastrado.';err.classList.add('on');return;}
+  users.push({email:em,senha:pw,nome,restaurante:rest});
+  ok.classList.add('on');
+  setTimeout(()=>{swTab('l');document.getElementById('li-em').value=em;},1500);
+}
+function entrarApp(u){
+  document.getElementById('auth').style.display='none';
+  const app=document.getElementById('app');app.classList.add('on');
+  const i=u.nome.charAt(0).toUpperCase();
+  ['tb-u','dd-av','sb-av'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=i;});
+  setTxt('dd-nm',u.nome);setTxt('dd-em',u.email);setTxt('sb-nm',u.nome);
+  setTxt('sb-rest',u.restaurante);setTxt('sb-hi','Olá, '+u.nome+'!');
+  setTxt('drw-rest',u.restaurante);setTxt('drw-hi','Olá, '+u.nome+'!');
+  populateSels();rDash();nav('insumos');
+}
+function fazerLogout(){
+  logado=null;closeDrop();closeDrw();
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('auth').style.display='';
+  document.getElementById('li-em').value='';document.getElementById('li-pw').value='';
+  swTab('l');
+}
+function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+
+// ── NAV ──
+const titles={dashboard:'Dashboard',insumos:'Insumos',ficha:'Ficha Técnica',precificacao:'Precificação',simulador:'Simulador',cardapio:'Cardápio',gerarcombo:'Gerar Combo',integracaocombos:'Integração Combos'};
+function nav(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('scr-'+id).classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('on');});
+  setTxt('tb-title',titles[id]||id);
+  const mc=document.getElementById('mc');if(mc)mc.scrollTop=0;
+  if(id==='insumos')rIns();
+  if(id==='ficha')rFicha();
+  if(id==='precificacao')rPrec();
+  if(id==='simulador')rSim();
+  if(id==='cardapio')rCardapio();
+  if(id==='gerarcombo')rGerarCombo();
+  if(id==='integracaocombos')rComboInt();
+  if(id==='dashboard')rDash();
+}
+function navM(id,el){document.querySelectorAll('.bni').forEach(b=>b.classList.remove('on'));el.classList.add('on');nav(id);}
+function navDrw(id){closeDrw();nav(id);}
+function openDrw(){document.getElementById('drw').classList.add('on');document.getElementById('drw-ov').classList.add('on');}
+function closeDrw(){document.getElementById('drw').classList.remove('on');document.getElementById('drw-ov').classList.remove('on');}
+function tgDrop(){document.getElementById('udrop').classList.toggle('on');}
+function closeDrop(){document.getElementById('udrop').classList.remove('on');}
+document.addEventListener('click',e=>{const d=document.getElementById('udrop');if(d&&d.classList.contains('on')&&!d.contains(e.target)&&e.target.id!=='tb-u')closeDrop();});
+function recalc(){const a=document.querySelector('.scr.on');if(a)nav(a.id.replace('scr-',''));}
+
+// ── DATA ──
+let insumos=[
+  {id:1,nome:'Açaí (polpa)',categoria:'Base',unidadeCompra:'kg',quantidadeCompra:1,precoCompra:28.00},
+  {id:2,nome:'Granola',categoria:'Acompanhamento',unidadeCompra:'kg',quantidadeCompra:1,precoCompra:18.00},
+  {id:3,nome:'Leite Condensado',categoria:'Cobertura',unidadeCompra:'kg',quantidadeCompra:1,precoCompra:22.00},
+  {id:4,nome:'Frango Temperado',categoria:'Proteína',unidadeCompra:'kg',quantidadeCompra:1,precoCompra:19.90},
+  {id:5,nome:'Arroz Parboilizado',categoria:'Carboidrato',unidadeCompra:'kg',quantidadeCompra:5,precoCompra:24.00},
+  {id:6,nome:'Suco Natural 300ml',categoria:'Bebida',unidadeCompra:'un',quantidadeCompra:10,precoCompra:25.00},
+  {id:7,nome:'Embalagem Marmita G',categoria:'Embalagem',unidadeCompra:'un',quantidadeCompra:50,precoCompra:40.00},
+  {id:8,nome:'Banana',categoria:'Fruta',unidadeCompra:'kg',quantidadeCompra:1,precoCompra:5.50},
+];
+let nxtIns=9;
+let produtos=[
+  {id:1,nome:'Açaí 500ml',emoji:'🍇',tipoCombo:'ancora',precoVenda:22.90},
+  {id:2,nome:'Marmita Frango Grelhado',emoji:'🍱',tipoCombo:'ancora',precoVenda:28.90},
+  {id:3,nome:'Suco Natural 300ml',emoji:'🥤',tipoCombo:'percepcao',precoVenda:9.90},
+  {id:4,nome:'Coxinha de Frango',emoji:'🫓',tipoCombo:'complemento',precoVenda:7.90},
+  {id:5,nome:'Açaí 700ml',emoji:'🍇',tipoCombo:'ancora',precoVenda:29.90},
+];
+let fichas={
+  1:[{iid:1,q:500,u:'g'},{iid:2,q:50,u:'g'},{iid:3,q:30,u:'g'},{iid:8,q:1,u:'un'}],
+  2:[{iid:4,q:200,u:'g'},{iid:5,q:200,u:'g'},{iid:7,q:1,u:'un'}],
+  3:[{iid:6,q:1,u:'un'}],
+  4:[{iid:4,q:60,u:'g'}],
+  5:[{iid:1,q:700,u:'g'},{iid:2,q:70,u:'g'},{iid:3,q:40,u:'g'},{iid:8,q:1,u:'un'}],
+};
+let combos=[
+  {id:1,nome:'Combo Açaí em Dobro',tag:'Conversão',pessoas:2,precoVenda:0,itens:[{pid:1,q:2},{pid:3,q:2}]},
+  {id:2,nome:'Combo Marmita + Suco',tag:'Padrão',pessoas:1,precoVenda:0,itens:[{pid:2,q:1},{pid:3,q:1},{pid:4,q:2}]},
+  {id:3,nome:'Combo Premium Família',tag:'Lucro',pessoas:3,precoVenda:0,itens:[{pid:5,q:2},{pid:2,q:1},{pid:3,q:3}]},
+];
+
+// ── CALCS ──
+function getCfg(){return{app:parseFloat(document.getElementById('cfg-app').value)/100||.27,cmv:parseFloat(document.getElementById('cfg-cmv').value)/100||.32,desp:parseFloat(document.getElementById('cfg-desp').value)/100||.08};}
+function toBase(q,u){switch(u){case'kg':return{v:q*1000,b:'g'};case'g':return{v:q,b:'g'};case'L':return{v:q*1000,b:'ml'};case'ml':return{v:q,b:'ml'};case'un':return{v:q,b:'un'};default:return{v:q,b:u};}}
+function cuIns(ins){const c=toBase(ins.quantidadeCompra,ins.unidadeCompra);return ins.precoCompra/c.v;}
+function cuItem(item){const ins=insumos.find(i=>i.id===item.iid);if(!ins)return 0;const cu=cuIns(ins);const cv=toBase(item.q,item.u);const cb=toBase(ins.quantidadeCompra,ins.unidadeCompra);if(cv.b!==cb.b&&ins.unidadeCompra!=='un')return 0;return cu*cv.v;}
+function cuFicha(pid){return(fichas[pid]||[]).reduce((a,it)=>a+cuItem(it),0);}
+function calcPrec(pid,ov={}){const cfg=getCfg();const d=ov.d!==undefined?ov.d/100:cfg.desp;const a=ov.a!==undefined?ov.a/100:cfg.app;const c=ov.c!==undefined?ov.c/100:cfg.cmv;const ct=cuFicha(pid);const cd=ct*(1+d);const ca=cd/(1-a);const ps=ca/c;const p=produtos.find(x=>x.id===pid);const pv=p&&p.precoVenda?p.precoVenda:ps;const lu=pv-ca;const mg=pv>0?(lu/pv)*100:0;return{ct,cd,ca,ps,lu,mg,pv};}
+function cuCombo(c){return c.itens.reduce((a,it)=>a+cuFicha(it.pid)*it.q,0);}
+function psCombo(c){const cfg=getCfg();const cu=cuCombo(c);return cu*(1+cfg.desp)/(1-cfg.app)/cfg.cmv;}
+
+// ── HELPERS ──
+function R(n){return'R$ '+(n||0).toFixed(2).replace('.',',');}
+function P(n){return(n||0).toFixed(1)+'%';}
+function clamp(n,a,b){return Math.min(b,Math.max(a,n));}
+const catM={'Proteína':{e:'🥩',c:'tg-p'},'Carboidrato':{e:'🍞',c:'tg-c'},'Molho':{e:'🧴',c:'tg-m'},'Bebida':{e:'🥤',c:'tg-b'},'Embalagem':{e:'📦',c:'tg-e'},'Base':{e:'🍶',c:'tg-m'},'Fruta':{e:'🍓',c:'tg-c'},'Acompanhamento':{e:'🥄',c:'tg-e'},'Cobertura':{e:'🍯',c:'tg-c'},'Tempero':{e:'🧂',c:'tg-m'},'Laticínio':{e:'🥛',c:'tg-b'},'Outros':{e:'🔹',c:'tg-o'}};
+function setCat(v){document.getElementById('mi-cat').value=v;}
+function mc(m){return m>=60?'fg':m>=35?'fy':'fr';}
+
+// ── INSUMOS ──
+let filtroIns='todos';
+function fltIns(cat,el){filtroIns=cat;document.querySelectorAll('#ins-flt .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');rIns();}
+function buildFltChips(){
+  const cats=[...new Set(insumos.map(i=>i.categoria))];
+  const flt=document.getElementById('ins-flt');
+  flt.innerHTML=`<div class="chip on" onclick="fltIns('todos',this)">Todos</div>`+cats.map(cat=>{const m=catM[cat]||catM['Outros'];return`<div class="chip" onclick="fltIns('${cat}',this)">${m.e} ${cat}</div>`;}).join('');
+  if(filtroIns!=='todos'){const el=Array.from(flt.querySelectorAll('.chip')).find(c=>c.textContent.includes(filtroIns));if(el){flt.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');}}
+}
+function rIns(){
+  buildFltChips();
+  const lst=filtroIns==='todos'?insumos:insumos.filter(i=>i.categoria===filtroIns);
+  setTxt('ins-sub',`${insumos.length} insumos · filtro: ${filtroIns}`);
+  setTxt('badge-insumos',insumos.length);
+  // mobile
+  document.getElementById('ins-mob').innerHTML=lst.map(ins=>{
+    const cu=cuIns(ins);const cv=toBase(ins.quantidadeCompra,ins.unidadeCompra);const m=catM[ins.categoria]||catM['Outros'];
+    return`<div class="imc" style="display:block;"><div class="imc-h"><span style="font-size:13px;font-weight:700;">${ins.nome}</span><span class="tag ${m.c}">${m.e} ${ins.categoria}</span></div><div class="imc-g"><div><div class="imc-lbl">Compra</div><div class="imc-val mn">${ins.quantidadeCompra} ${ins.unidadeCompra}</div></div><div><div class="imc-lbl">Preço</div><div class="imc-val mn">${R(ins.precoCompra)}</div></div><div><div class="imc-lbl">Conversão</div><div class="imc-val" style="font-size:11px;">${ins.quantidadeCompra} ${ins.unidadeCompra} = <strong>${cv.v.toLocaleString('pt-BR')} ${cv.b}</strong></div></div><div><div class="imc-lbl">Custo por ${cv.b}</div><div class="imc-val mn" style="color:var(--grn);font-weight:700;">${R(cu)}</div></div></div><div style="display:flex;gap:7px;"><button class="btn btn-s btn-sm" onclick="editIns(${ins.id})">✏️ Editar</button><button class="btn btn-g btn-sm" onclick="delIns(${ins.id})">🗑️</button></div></div>`;
+  }).join('');
+  // desktop
+  document.getElementById('ins-tb').innerHTML=lst.map(ins=>{
+    const cu=cuIns(ins);const cv=toBase(ins.quantidadeCompra,ins.unidadeCompra);const m=catM[ins.categoria]||catM['Outros'];
+    return`<tr><td><span style="font-weight:600;">${ins.nome}</span></td><td><span class="tag ${m.c}">${m.e} ${ins.categoria}</span></td><td class="mn">${ins.quantidadeCompra} ${ins.unidadeCompra}</td><td class="mn">${R(ins.precoCompra)}</td><td style="font-size:12px;">${ins.quantidadeCompra} ${ins.unidadeCompra} → <span style="font-weight:700;">${cv.v.toLocaleString('pt-BR')} ${cv.b}</span></td><td class="mn" style="font-weight:700;color:var(--grn);">${R(cu)}<span style="color:var(--mut);font-weight:400;">/${cv.b}</span></td><td><div style="display:flex;gap:6px;"><button class="btn btn-s btn-sm" onclick="editIns(${ins.id})">✏️</button><button class="btn btn-g btn-sm" onclick="delIns(${ins.id})">🗑️</button></div></td></tr>`;
+  }).join('');
+}
+
+// ── MODAL INS ──
+function openMoIns(){setTxt('mo-ins-t','+ Novo Insumo');['mi-nm','mi-pr'].forEach(id=>document.getElementById(id).value='');document.getElementById('mi-qt').value='1';document.getElementById('mi-id').value='';setTxt('mo-cu','R$ —');document.getElementById('mo-ins').classList.add('on');}
+function editIns(id){const ins=insumos.find(i=>i.id===id);if(!ins)return;setTxt('mo-ins-t','✏️ Editar');document.getElementById('mi-nm').value=ins.nome;document.getElementById('mi-cat').value=ins.categoria;document.getElementById('mi-un').value=ins.unidadeCompra;document.getElementById('mi-qt').value=ins.quantidadeCompra;document.getElementById('mi-pr').value=ins.precoCompra;document.getElementById('mi-id').value=id;updMoCa();document.getElementById('mo-ins').classList.add('on');}
+function updMoCa(){const q=parseFloat(document.getElementById('mi-qt').value)||0;const p=parseFloat(document.getElementById('mi-pr').value)||0;const u=document.getElementById('mi-un').value;if(!q||!p){setTxt('mo-cu','R$ —');return;}const cv=toBase(q,u);const cu=p/cv.v;const convStr = q!==cv.v ? `${q} ${u} = ${cv.v.toLocaleString('pt-BR')} ${cv.b}` : `${cv.v.toLocaleString('pt-BR')} ${cv.b}`;document.getElementById('mo-fml').textContent=`R$ ${p.toFixed(2)} ÷ ${cv.v.toLocaleString('pt-BR')} ${cv.b} (${convStr})`;setTxt('mo-cu',`${R(cu)} / ${cv.b}`);setTxt('mo-lbl',`Cada ${cv.b} desse insumo custa ${R(cu)}`);}
+function salvarIns(){const nm=document.getElementById('mi-nm').value.trim();if(!nm){toast('⚠️ Preencha o nome');return;}const eid=parseInt(document.getElementById('mi-id').value)||0;const d={nome:nm,categoria:document.getElementById('mi-cat').value,unidadeCompra:document.getElementById('mi-un').value,quantidadeCompra:parseFloat(document.getElementById('mi-qt').value)||1,precoCompra:parseFloat(document.getElementById('mi-pr').value)||0};if(eid){const i=insumos.findIndex(x=>x.id===eid);insumos[i]={...insumos[i],...d};toast('✅ Atualizado!');}else{d.id=nxtIns++;insumos.push(d);toast('✅ Cadastrado!');}closeMo('mo-ins');rIns();buildFltChips();populateSels();}
+function delIns(id){if(!confirm('Remover?'))return;insumos=insumos.filter(i=>i.id!==id);Object.keys(fichas).forEach(pid=>{fichas[pid]=fichas[pid].filter(it=>it.iid!==id);});rIns();toast('🗑️ Removido');}
+
+// ── SELECTS ──
+function populateSels(){
+  ['ft-sel','prec-sel','sim-sel'].forEach(sid=>{const el=document.getElementById(sid);if(!el)return;const cv=el.value;el.innerHTML=produtos.map(p=>`<option value="${p.id}">${p.emoji} ${p.nome}</option>`).join('');if(cv)el.value=cv;});
+  const fa=document.getElementById('fa-ins');if(fa)fa.innerHTML=insumos.map(i=>`<option value="${i.id}">${i.nome}</option>`).join('');
+}
+
+// ── FICHA ──
+function rFicha(){
+  populateSels();
+  const pid=parseInt(document.getElementById('ft-sel').value)||1;
+  const prod=produtos.find(p=>p.id===pid);if(!prod)return;
+  const its=fichas[pid]||[];const ct=cuFicha(pid);const pr=calcPrec(pid);
+  document.getElementById('ft-hd').innerHTML=`<div class="fth"><div class="fti">${prod.emoji}</div><div><div class="ftn">${prod.nome}</div><div style="font-size:11px;color:var(--mut);margin-top:2px;">${its.length} ingredientes · ${prod.tipoCombo}</div></div><div class="fts"><div style="text-align:right;"><div class="fts-lbl">Custo</div><div class="fts-v" style="color:var(--red);">${R(ct)}</div></div><div style="text-align:right;"><div class="fts-lbl">Preço Sug.</div><div class="fts-v" style="color:var(--grn);">${R(pr.ps)}</div></div><div style="text-align:right;"><div class="fts-lbl">Margem</div><div class="fts-v" style="color:var(--ora);">${P(pr.mg)}</div></div></div></div>`;
+  const lEl=document.getElementById('ft-list');
+  if(!its.length){lEl.innerHTML=`<div class="empty" style="padding:20px;"><div class="ei">🧪</div><div class="et">Sem ingredientes</div><div style="font-size:11px;color:var(--mut);">Adicione abaixo</div></div>`;}
+  else lEl.innerHTML=its.map((it,idx)=>{const ins=insumos.find(i=>i.id===it.iid);if(!ins)return'';const cu=cuIns(ins);const cst=cuItem(it);const cb=toBase(ins.quantidadeCompra,ins.unidadeCompra);return`<div class="ir"><div><div class="ir-nm">${ins.nome}</div><div class="ir-cu">${R(cu)}/${cb.b}</div></div><div class="mn">${it.q}</div><div class="ir-hide"><span class="ubadge">${it.u}</span></div><div class="mn ir-hide" style="color:var(--mut);">${R(cu)}×${it.q}</div><div class="ir-ct">${R(cst)}</div><button class="del" onclick="remIng(${pid},${idx})">✕</button></div>`;}).join('');
+  const cfg=getCfg();
+  document.getElementById('ft-res').innerHTML=`<div class="card"><div class="ct">💰 Resumo de Custo</div><div class="g4"><div style="display:flex;flex-direction:column;gap:5px;"><label class="fl">Custo Ficha</label><div class="fc">${R(ct)}</div></div><div style="display:flex;flex-direction:column;gap:5px;"><label class="fl">c/ Desp +${P(cfg.desp*100)}</label><div class="fc">${R(pr.cd)}</div></div><div style="display:flex;flex-direction:column;gap:5px;"><label class="fl">c/ App ÷${P((1-cfg.app)*100)}</label><div class="fc">${R(pr.ca)}</div></div><div style="display:flex;flex-direction:column;gap:5px;"><label class="fl">Preço Sug CMV${P(cfg.cmv*100)}</label><div class="fc" style="color:var(--grn);font-size:15px;">${R(pr.ps)}</div></div></div></div>`;
+  const fa=document.getElementById('fa-ins');if(fa)fa.innerHTML=insumos.map(i=>`<option value="${i.id}">${i.nome}</option>`).join('');
+}
+function updFaPrev(){const iid=parseInt(document.getElementById('fa-ins').value);const q=parseFloat(document.getElementById('fa-qty').value)||0;const u=document.getElementById('fa-un').value;const ins=insumos.find(i=>i.id===iid);if(!ins||!q){setTxt('fa-prev','—');return;}const cu=cuIns(ins);const cv=toBase(q,u);setTxt('fa-prev',R(cu*cv.v));}
+function addIng(){const pid=parseInt(document.getElementById('ft-sel').value);const iid=parseInt(document.getElementById('fa-ins').value);const q=parseFloat(document.getElementById('fa-qty').value);const u=document.getElementById('fa-un').value;if(!q||q<=0){toast('⚠️ Informe a quantidade');return;}if(!fichas[pid])fichas[pid]=[];fichas[pid].push({iid,q,u});document.getElementById('fa-qty').value='';setTxt('fa-prev','—');rFicha();toast('✅ Adicionado!');}
+function remIng(pid,idx){fichas[pid].splice(idx,1);rFicha();toast('🗑️ Removido');}
+
+// ── PRECIFICAÇÃO ──
+function syncPrec(tp,v){setTxt('p-'+tp+'-v',v+'%');if(tp==='desp')document.getElementById('cfg-desp').value=v;if(tp==='app')document.getElementById('cfg-app').value=v;if(tp==='cmv')document.getElementById('cfg-cmv').value=v;rPrec();}
+function rPrec(){
+  populateSels();
+  const pid=parseInt(document.getElementById('prec-sel').value)||1;
+  const prod=produtos.find(p=>p.id===pid);if(!prod)return;
+  const d=parseFloat(document.getElementById('p-desp').value);const a=parseFloat(document.getElementById('p-app').value);const c=parseFloat(document.getElementById('p-cmv').value);
+  setTxt('p-desp-v',d+'%');setTxt('p-app-v',a+'%');setTxt('p-cmv-v',c+'%');
+  const pr=calcPrec(pid,{d,a,c});const mp=parseFloat(document.getElementById('p-man').value)||0;const pf=mp||pr.ps;const lf=pf-pr.ca;const mf=(lf/pf)*100;
+  document.getElementById('prec-pp').innerHTML=`<div class="pp">${[{n:'01',l:'Custo da Ficha',v:R(pr.ct)},{n:'02',l:`+ Desperdício (${d}%)`,v:R(pr.cd)},{n:'03',l:`÷ (1 − App ${a}%)`,v:R(pr.ca)},{n:'04',l:`÷ CMV (${c}%)`,v:R(pr.ps),h:true}].map((s,i,ar)=>`<div class="ppi"><div class="pp-num">PASSO ${s.n}</div><div class="pp-lbl">${s.l}</div><div class="pp-val ${s.h?'hl':''}">${s.v}</div>${i<ar.length-1?'<div class="pp-arr">→</div>':''}</div>`).join('')}</div>`;
+  document.getElementById('prec-res').innerHTML=`<div class="scard"><div class="sc-title">📊 ${prod.emoji} ${prod.nome}</div><div class="sr"><div class="sr-l">Custo ficha</div><div class="sr-v">${R(pr.ct)}</div></div><div class="sr"><div class="sr-l">Após desperdício</div><div class="sr-v">${R(pr.cd)}</div></div><div class="sr"><div class="sr-l">Após taxa app</div><div class="sr-v">${R(pr.ca)}</div></div><div class="sr hl2"><div class="sr-l">💡 Preço sugerido</div><div class="sr-v">${R(pr.ps)}</div></div>${mp?`<div class="sr"><div class="sr-l">Preço manual</div><div class="sr-v">${R(mp)}</div></div>`:''}<div class="sr total"><div class="sr-l">💰 Lucro Unitário</div><div class="sr-v">${R(lf)}</div></div><div class="sr" style="padding-top:7px;"><div class="sr-l" style="color:rgba(255,255,255,.4);">Margem Real</div><div class="sr-v" style="color:${mf>=35?'#3EFFC8':'#FF5C2B'};">${P(mf)}</div></div></div>`;
+}
+
+// ── SIMULADOR ──
+function rSim(){
+  populateSels();
+  const pid=parseInt(document.getElementById('sim-sel').value)||1;
+  const prod=produtos.find(p=>p.id===pid);if(!prod)return;
+  const d=parseFloat(document.getElementById('s-desp').value);const a=parseFloat(document.getElementById('s-app').value);const c=parseFloat(document.getElementById('s-cmv').value);
+  const pr=calcPrec(pid,{d,a,c});
+  const cens=[{l:'Delivery (iFood)',a:a,e:'📱'},{l:'Balcão (sem taxa)',a:0,e:'🏪'},{l:'WhatsApp (10%)',a:10,e:'📲'}].map(x=>{const pc=calcPrec(pid,{d,a:x.a,c});return{...x,p:pc.ps,lu:pc.lu,mg:pc.mg};});
+  document.getElementById('sim-res').innerHTML=`<div class="scard" style="margin-bottom:13px;"><div class="sc-title">🔬 ${prod.emoji} ${prod.nome}</div><div class="sr"><div class="sr-l">Custo ficha</div><div class="sr-v">${R(pr.ct)}</div></div><div class="sr"><div class="sr-l">+ Desp ${d}%</div><div class="sr-v">${R(pr.cd)}</div></div><div class="sr hl2"><div class="sr-l">c/ App ${a}%</div><div class="sr-v">${R(pr.ca)}</div></div><div class="sr total"><div class="sr-l">Preço Sugerido</div><div class="sr-v">${R(pr.ps)}</div></div><div class="sr" style="padding-top:7px;"><div class="sr-l" style="color:rgba(255,255,255,.4);">Lucro · Margem</div><div class="sr-v" style="color:#3EFFC8;">${R(pr.lu)} · ${P(pr.mg)}</div></div></div><div class="card"><div class="ct">📊 Comparativo por Canal</div>${cens.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bg2);"><div><div style="font-size:13px;font-weight:600;">${x.e} ${x.l}</div><div style="font-size:11px;color:var(--mut);">App: ${x.a}%</div></div><div style="text-align:right;"><div style="font-family:var(--mono);font-size:13px;font-weight:700;">${R(x.p)}</div><div style="font-size:11px;color:${x.mg>=35?'var(--grn)':'var(--red)'};">${R(x.lu)} · ${P(x.mg)}</div></div></div>`).join('')}</div>`;
+}
+
+// ── CARDÁPIO ──
+function rCardapio(){
+  const res=produtos.map(p=>({p,pr:calcPrec(p.id)}));
+  const ms=res.map(r=>r.pr.mg);const mm=ms.reduce((a,b)=>a+b,0)/ms.length;
+  const cs=res.map(r=>r.pr.ct);const mc2=cs.reduce((a,b)=>a+b,0)/cs.length;
+  const ab=res.filter(r=>r.pr.mg<30).length;
+  document.getElementById('cp-kpis').innerHTML=`<div class="kpi"><div class="kpi-a" style="background:var(--grn);"></div><div class="kpi-l">Margem Média</div><div class="kpi-v">${P(mm)}</div><div class="kpi-s ${mm>=35?'gd':'wn'}">meta ≥35%</div></div><div class="kpi"><div class="kpi-a" style="background:var(--red);"></div><div class="kpi-l">Custo Médio</div><div class="kpi-v">${R(mc2)}</div><div class="kpi-s">por produto</div></div><div class="kpi"><div class="kpi-a" style="background:var(--ora);"></div><div class="kpi-l">Produtos OK</div><div class="kpi-v">${produtos.length-ab}</div><div class="kpi-s gd">saudável</div></div><div class="kpi"><div class="kpi-a" style="background:#e07b2a;"></div><div class="kpi-l">Atenção</div><div class="kpi-v">${ab}</div><div class="kpi-s ${ab>0?'bd':'gd'}">${ab>0?'<30%':'todos ok'}</div></div>`;
+  const srt=[...res].sort((a,b)=>b.pr.mg-a.pr.mg);
+  document.getElementById('cp-list').innerHTML=srt.map((r,i)=>{const m=r.pr.mg;return`<div class="ci"><div class="ci-rk ${i===0?'tp':''}">${i+1}</div><div style="font-size:17px;">${r.p.emoji}</div><div style="flex:1;"><div class="ci-nm">${r.p.nome}</div><div style="font-size:11px;color:var(--mut);">${r.p.tipoCombo}</div></div><div style="text-align:right;"><div class="ci-cu">custo ${R(r.pr.ct)}</div><div class="ci-pr">${R(r.pr.ps)}</div></div><div><div class="mbar"><div class="mfill ${mc(m)}" style="width:${clamp(m,0,100)}%"></div></div><div style="font-size:10px;text-align:right;margin-top:2px;color:${m>=35?'var(--grn)':'var(--red)'};">${P(m)}</div></div></div>`;}).join('');
+}
+
+// ── INTEGRAÇÃO COMBOS ──
+function rComboInt(){
+  document.getElementById('ci-grid').innerHTML=combos.map(c=>{
+    const ct=cuCombo(c);const ps=psCombo(c);const cfg=getCfg();
+    const pv=c.precoVenda>0?c.precoVenda:ps;
+    const lu=pv - ct*(1+cfg.desp)/(1-cfg.app);
+    const mg=pv>0?(lu/pv)*100:0;
+    return`<div class="cic"><div class="cic-h"><div><div class="cic-n">${c.nome}</div><div style="font-size:11px;color:var(--mut);margin-top:2px;">${c.tag} · ${c.pessoas} pessoa${c.pessoas>1?'s':''}</div></div><span class="tag ${c.tag==='Lucro'?'tg-p':c.tag==='Conversão'?'tg-m':'tg-c'}">${c.tag}</span></div><div class="cic-rows">${c.itens.map(it=>{const p=produtos.find(x=>x.id===it.pid);const cu=cuFicha(it.pid)*it.q;return`<div class="cic-row"><span class="qty">${it.q}×</span><span class="nm">${p?p.emoji+' '+p.nome:'?'}</span><span class="cu">${R(cuFicha(it.pid))}×${it.q}=${R(cu)}</span></div>`;}).join('')}</div>
+    <div style="margin-top:12px;padding:10px 12px;background:var(--surf2);border-radius:9px;border:1.5px solid var(--brd);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;font-weight:600;">💰 Preço de Venda do Combo</div>
+        <span style="font-size:10px;color:var(--mut);">${c.precoVenda>0?'manual':'sugerido'}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:12px;color:var(--mut);white-space:nowrap;">R$</span>
+        <input type="number" step="0.01" value="${c.precoVenda>0?c.precoVenda.toFixed(2):ps.toFixed(2)}"
+          style="flex:1;background:var(--surf);border:1.5px solid var(--brd);border-radius:8px;padding:7px 10px;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--txt);outline:none;min-width:0;"
+          onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--brd)'"
+          oninput="updComboVenda(${c.id},this.value)"
+          placeholder="${ps.toFixed(2)}">
+        <button class="btn btn-g btn-sm" style="font-size:11px;white-space:nowrap;" onclick="resetComboVenda(${c.id})">↺ Sugerido</button>
+      </div>
+      <div style="font-size:11px;color:var(--mut);margin-top:5px;">Sugerido pelo sistema: <strong style="color:var(--grn);">${R(ps)}</strong></div>
+    </div>
+    <div class="cic-tot">
+      <div><div class="cic-tot-lbl">Custo Total</div><div style="font-family:var(--mono);font-size:12px;color:var(--red);font-weight:700;">${R(ct)}</div></div>
+      <div style="text-align:right;"><div class="cic-tot-lbl">Lucro Combo</div><div style="font-family:var(--dsp);font-size:15px;font-weight:800;color:${lu>=0?'var(--ora)':'var(--red)'};">${R(lu)}</div></div>
+      <div style="text-align:right;"><div class="cic-tot-lbl">Margem</div><div style="font-family:var(--dsp);font-size:15px;font-weight:800;color:${mg>=30?'var(--grn)':'var(--red)'};">${P(mg)}</div></div>
+    </div></div>`;
+  }).join('');
+}
+
+// ── DASHBOARD ──
+function rDash(){
+  const res=produtos.map(p=>({p,pr:calcPrec(p.id)}));
+  const ms=res.map(r=>r.pr.mg);const mm=ms.reduce((a,b)=>a+b,0)/ms.length;
+  const ab=res.filter(r=>r.pr.mg<30).length;const cs=res.map(r=>r.pr.ct);const mc2=cs.reduce((a,b)=>a+b,0)/cs.length;
+  document.getElementById('d-kpis').innerHTML=`<div class="kpi"><div class="kpi-a" style="background:var(--grn);"></div><div class="kpi-l">Insumos</div><div class="kpi-v">${insumos.length}</div><div class="kpi-s">cadastrados</div></div><div class="kpi"><div class="kpi-a" style="background:var(--ora);"></div><div class="kpi-l">Margem Média</div><div class="kpi-v">${P(mm)}</div><div class="kpi-s ${mm>=35?'gd':'wn'}">${mm>=35?'✓ ok':'⚠ revisar'}</div></div><div class="kpi"><div class="kpi-a" style="background:var(--red);"></div><div class="kpi-l">Alertas</div><div class="kpi-v">${ab}</div><div class="kpi-s ${ab>0?'bd':'gd'}">${ab>0?'revisar':'tudo ok'}</div></div><div class="kpi"><div class="kpi-a" style="background:var(--blu);"></div><div class="kpi-l">Custo Médio</div><div class="kpi-v">${R(mc2)}</div><div class="kpi-s">por produto</div></div>`;
+  const alts=res.filter(r=>r.pr.mg<30);
+  document.getElementById('d-alt').innerHTML=alts.length?alts.map(r=>`<div class="alt dg"><div class="alt-ic">⚠️</div><div><div class="alt-t">${r.p.emoji} ${r.p.nome}</div><div class="alt-b">Margem: ${P(r.pr.mg)} — abaixo de 30%</div></div></div>`).join(''):`<div class="empty" style="padding:18px;"><div class="ei">✅</div><div class="et">Nenhum alerta!</div></div>`;
+  const srt=[...res].sort((a,b)=>b.pr.mg-a.pr.mg);
+  document.getElementById('d-rank').innerHTML=srt.map((r,i)=>{const m=r.pr.mg;return`<div class="ci" style="padding:8px 0;"><div class="ci-rk ${i===0?'tp':''}">${i+1}</div><div style="font-size:16px;">${r.p.emoji}</div><div style="flex:1;"><div class="ci-nm" style="font-size:12.5px;">${r.p.nome}</div><div style="font-size:10px;color:var(--mut);">${R(r.pr.ps)}</div></div><div><div class="mbar"><div class="mfill ${mc(m)}" style="width:${clamp(m,0,100)}%"></div></div><div style="font-size:10px;text-align:right;margin-top:2px;color:${m>=35?'var(--grn)':'var(--red)'};">${P(m)}</div></div></div>`;}).join('');
+}
+
+// ══════════════════════════════════════════════════
+// GERAR COMBO — 4 STEP FLOW
+// ══════════════════════════════════════════════════
+
+let gcStep = 1;
+let gcObjAtual = 'lucro';
+let gcOrdAtual = 'mg';
+let gcCombosGerados = [];
+let gcCombosSalvos = [];
+
+function goStep(n) {
+  gcStep = n;
+  // Update stepper dots
+  for(let i=1;i<=4;i++){
+    const dot = document.getElementById('step-dot-'+i);
+    if(!dot) continue;
+    dot.classList.remove('on','done');
+    if(i===n) dot.classList.add('on');
+    else if(i<n) dot.classList.add('done');
+  }
+  // Update step lines
+  document.querySelectorAll('.gc-step-line').forEach((l,i)=>{
+    l.classList.toggle('done', i < n-1);
+  });
+  // Show panel
+  document.querySelectorAll('.gc-panel').forEach(p=>p.classList.remove('on'));
+  const panel = document.getElementById('gc-step-'+n);
+  if(panel) panel.classList.add('on');
+  // Render
+  if(n===1) rGc1();
+  if(n===2) rGc2();
+  if(n===3) rGc3();
+  if(n===4) rGc4();
+}
+
+function rGerarCombo() { goStep(gcStep); }
+
+// ── STEP 1: ANÁLISE ──
+function gcSortBy(field, el) {
+  gcOrdAtual = field;
+  document.querySelectorAll('#scr-gerarcombo .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  rGc1();
+}
+
+function rGc1() {
+  const res = produtos.map(p=>({p, pr:calcPrec(p.id)}));
+  const mm = res.reduce((a,r)=>a+r.pr.mg,0)/res.length;
+  const lucroTotal = res.reduce((a,r)=>a+r.pr.lu,0);
+  const abaixo = res.filter(r=>r.pr.mg<30).length;
+  const cmvMedio = res.reduce((a,r)=>a+r.pr.ct,0)/res.length;
+
+  document.getElementById('gc1-kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-a" style="background:var(--grn);"></div><div class="kpi-l">Produtos</div><div class="kpi-v">${produtos.length}</div><div class="kpi-s">no cardápio</div></div>
+    <div class="kpi"><div class="kpi-a" style="background:var(--ora);"></div><div class="kpi-l">Margem Média</div><div class="kpi-v">${P(mm)}</div><div class="kpi-s ${mm>=35?'gd':'wn'}">${mm>=35?'✓ saudável':'⚠ revisar'}</div></div>
+    <div class="kpi"><div class="kpi-a" style="background:var(--red);"></div><div class="kpi-l">Com Problema</div><div class="kpi-v">${abaixo}</div><div class="kpi-s ${abaixo>0?'bd':'gd'}">${abaixo>0?'margem <30%':'todos ok'}</div></div>
+    <div class="kpi"><div class="kpi-a" style="background:var(--blu);"></div><div class="kpi-l">Lucro Potencial</div><div class="kpi-v">${R(lucroTotal)}</div><div class="kpi-s">por rodada</div></div>`;
+
+  // Problemas
+  const criticos = res.filter(r=>r.pr.mg<30).sort((a,b)=>a.pr.mg-b.pr.mg);
+  document.getElementById('gc1-problemas').innerHTML = criticos.length
+    ? criticos.map(r=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bg2);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:15px;">${r.p.emoji}</span>
+          <div><div style="font-size:13px;font-weight:600;">${r.p.nome}</div>
+          <div style="font-size:11px;color:var(--mut);">custo: ${R(r.pr.ct)} · venda: ${R(r.pr.pv)}</div></div>
+        </div>
+        <span class="status-badge sb-critico">⚠ ${P(r.pr.mg)}</span>
+      </div>`).join('')
+    : `<div class="empty" style="padding:16px;"><div class="ei">✅</div><div class="et">Todos ok!</div></div>`;
+
+  // Melhores para combo
+  const melhores = [...res].sort((a,b)=>b.pr.lu-a.pr.lu).slice(0,4);
+  document.getElementById('gc1-melhores').innerHTML = melhores.map((r,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bg2);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:20px;height:20px;background:${i===0?'var(--red)':'var(--bg2)'};border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700;color:${i===0?'#fff':'var(--mut)'};">${i+1}</div>
+        <span style="font-size:14px;">${r.p.emoji}</span>
+        <div><div style="font-size:13px;font-weight:600;">${r.p.nome}</div>
+        <div style="font-size:11px;color:var(--mut);">lucro: ${R(r.pr.lu)}</div></div>
+      </div>
+      <span class="status-badge ${r.pr.mg>=60?'sb-excelente':r.pr.mg>=40?'sb-bom':'sb-alerta'}">${P(r.pr.mg)}</span>
+    </div>`).join('');
+
+  // Tabela ordenada
+  let sorted = [...res];
+  if(gcOrdAtual==='mg') sorted.sort((a,b)=>b.pr.mg-a.pr.mg);
+  if(gcOrdAtual==='lu') sorted.sort((a,b)=>b.pr.lu-a.pr.lu);
+  if(gcOrdAtual==='ct') sorted.sort((a,b)=>a.pr.ct-b.pr.ct);
+
+  document.getElementById('gc1-tbody').innerHTML = sorted.map(r=>{
+    const m = r.pr.mg;
+    const badge = m>=60?'sb-excelente':m>=40?'sb-bom':m>=30?'sb-alerta':'sb-critico';
+    const label = m>=60?'Excelente':m>=40?'Bom':m>=30?'Alerta':'Crítico';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">${r.p.emoji}</span><span style="font-weight:600;">${r.p.nome}</span></div></td>
+      <td><span class="tag tg-o" style="font-size:9px;">${r.p.tipoCombo}</span></td>
+      <td class="mn" style="color:var(--red);">${R(r.pr.ct)}</td>
+      <td class="mn" style="font-weight:600;">${R(r.pr.pv)}</td>
+      <td class="mn" style="color:var(--grn);font-weight:600;">${R(r.pr.lu)}</td>
+      <td>
+        <div class="mx-bar-wrap">
+          <div class="mx-bar" style="width:80px;"><div class="mx-bar-fill ${mc(m)}" style="width:${clamp(m,0,100)}%;"></div></div>
+          <span style="font-family:var(--mono);font-size:11px;font-weight:600;">${P(m)}</span>
+        </div>
+      </td>
+      <td><span class="status-badge ${badge}">${label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── STEP 2: MARGENS ──
+function rGc2() {
+  const appV = parseFloat(document.getElementById('gc2-app').value);
+  const cmvV = parseFloat(document.getElementById('gc2-cmv').value);
+  const despV = parseFloat(document.getElementById('gc2-desp').value);
+
+  const res = produtos.map(p=>({p, pr:calcPrec(p.id,{a:appV,c:cmvV,d:despV})}));
+  const mm = res.reduce((a,r)=>a+r.pr.mg,0)/res.length;
+  const maxMg = Math.max(...res.map(r=>r.pr.mg));
+
+  // Matriz visual
+  document.getElementById('gc2-matrix').innerHTML = `
+    <div class="mx-row mx-hdr">
+      <div>Produto</div><div>Barra de Margem</div>
+      <div class="mx-hide">Custo</div><div class="mx-hide">Preço</div>
+      <div>Margem</div><div>Lucro</div><div>Status</div>
+    </div>` +
+    [...res].sort((a,b)=>b.pr.mg-a.pr.mg).map(r=>{
+      const m = r.pr.mg;
+      const badge = m>=60?'sb-excelente':m>=40?'sb-bom':m>=30?'sb-alerta':'sb-critico';
+      const label = m>=60?'⭐':m>=40?'✓':m>=30?'!':'⚠';
+      return `<div class="mx-row">
+        <div style="display:flex;align-items:center;gap:7px;"><span>${r.p.emoji}</span><span style="font-size:13px;font-weight:600;">${r.p.nome}</span></div>
+        <div class="mx-bar-wrap"><div class="mx-bar"><div class="mx-bar-fill ${mc(m)}" style="width:${clamp(m/maxMg*100,2,100)}%;"></div></div></div>
+        <div class="mn mx-hide" style="color:var(--red);">${R(r.pr.ct)}</div>
+        <div class="mn mx-hide">${R(r.pr.pv)}</div>
+        <div class="mn" style="font-weight:700;color:${m>=35?'var(--grn)':'var(--red)'};">${P(m)}</div>
+        <div class="mn" style="color:var(--grn);font-weight:600;">${R(r.pr.lu)}</div>
+        <div><span class="status-badge ${badge}">${label}</span></div>
+      </div>`;
+    }).join('');
+
+  // Resumo dinâmico
+  const abaixo = res.filter(r=>r.pr.mg<cmvV).length;
+  const lucroTotal = res.reduce((a,r)=>a+r.pr.lu,0);
+  document.getElementById('gc2-resumo').innerHTML = `
+    <div class="scard">
+      <div class="sc-title">📊 Resumo com esses parâmetros</div>
+      <div class="sr"><div class="sr-l">Margem média do cardápio</div><div class="sr-v" style="color:${mm>=35?'#3EFFC8':'#FF5C2B'};">${P(mm)}</div></div>
+      <div class="sr"><div class="sr-l">Produtos abaixo do CMV (${cmvV}%)</div><div class="sr-v" style="color:${abaixo>0?'#FF5C2B':'#3EFFC8'};">${abaixo} produto${abaixo!==1?'s':''}</div></div>
+      <div class="sr"><div class="sr-l">Lucro por rodada completa</div><div class="sr-v">${R(lucroTotal)}</div></div>
+      <div class="sr total"><div class="sr-l">Melhor produto</div><div class="sr-v" style="font-size:14px;">${res.sort((a,b)=>b.pr.mg-a.pr.mg)[0].p.emoji} ${res[0].p.nome}</div></div>
+    </div>`;
+}
+
+// ── STEP 3: GERAR COMBOS ──
+function selObj(el) {
+  document.querySelectorAll('.gc-obj-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  gcObjAtual = el.dataset.obj;
+  rGc3();
+}
+
+// ══════════════════════════════════════════════
+// MOTOR V3 — DNA DO LUCRO
+// ══════════════════════════════════════════════
+
+// STEP 1+2 — Métricas e classificação
+function v3Classify(p, pr) {
+  if(p.tipoCombo === 'ancora') return 'ancora';
+  if(p.tipoCombo === 'complemento') return 'margem';
+  if(p.tipoCombo === 'percepcao') return 'premium';
+  return 'margem';
+}
+
+// STEP 8 — Percepção de desconto do cliente
+function v3PercDesconto(itens, comboPrice) {
+  const somaIndividual = itens.reduce((a, it) => a + (it.pr.pv || it.pr.ps) * it.q, 0);
+  if(somaIndividual <= 0) return 0;
+  return (somaIndividual - comboPrice) / somaIndividual;
+}
+
+// STEP 10 — Score DNA do Lucro
+function v3Score(profitIncrease, percDesconto, marginContrib) {
+  return (profitIncrease * 0.5) + (percDesconto * 100 * 0.3) + (marginContrib * 0.2);
+}
+
+// STEP 3~12 — Geração principal
+function gerarCombosAuto() {
+  const cfg = getCfg();
+  const res = produtos.map(p => ({ p, pr: calcPrec(p.id), role: v3Classify(p, calcPrec(p.id)) }));
+  const ancoras = res.filter(r => r.role === 'ancora').sort((a,b) => b.pr.lu - a.pr.lu);
+  const margens = res.filter(r => r.role === 'margem').sort((a,b) => b.pr.mg - a.pr.mg);
+  const premiums = res.filter(r => r.role === 'premium').sort((a,b) => a.pr.ct - b.pr.ct);
+  const todos = [...ancoras, ...margens, ...premiums];
+
+  // Estruturas conforme spec V3
+  const estruturas = [
+    { nome: 'A', desc: 'Âncora + Bebida/Compl', itens: (anc) => [anc, ...(margens.filter(x=>x.p.id!==anc.p.id).slice(0,1))] },
+    { nome: 'B', desc: 'Âncora + Bebida + Extra', itens: (anc) => [anc, ...(margens.filter(x=>x.p.id!==anc.p.id).slice(0,1)), ...(margens.filter(x=>x.p.id!==anc.p.id).slice(1,2))] },
+    { nome: 'C', desc: 'Âncora + Compl + Premium', itens: (anc) => [anc, ...(margens.filter(x=>x.p.id!==anc.p.id).slice(0,1)), ...(premiums.filter(x=>x.p.id!==anc.p.id).slice(0,1))] },
+    { nome: 'D', desc: 'Premium Completo', itens: (anc) => [anc, ...(margens.filter(x=>x.p.id!==anc.p.id).slice(0,1)), ...(premiums.filter(x=>x.p.id!==anc.p.id).slice(0,1)), ...(margens.filter(x=>x.p.id!==anc.p.id).slice(1,2))] },
+  ];
+
+  const objMap = { lucro: 'D,C,B,A', conversao: 'A,B,C,D', giro: 'B,A,C,D', ticket: 'D,C,B,A' };
+  const ordEst = (objMap[gcObjAtual]||'B,A,C,D').split(',');
+
+  let candidatos = [];
+
+  ancoras.forEach(anc => {
+    ordEst.forEach(nomeEst => {
+      const est = estruturas.find(e => e.nome === nomeEst);
+      if(!est) return;
+      const its = est.itens(anc).filter(x => x && x.p);
+      if(its.length < 2) return;
+
+      const itensFormatados = its.map(r => ({ p: r.p, pr: r.pr, q: 1 }));
+
+      // STEP 4 — custo total
+      const ct = itensFormatados.reduce((a, it) => a + it.pr.ct * it.q, 0);
+
+      // STEP 5 — preço combo via markup
+      const ctAjustado = ct * (1 + cfg.desp) / (1 - cfg.app);
+      let pv;
+      if(gcObjAtual === 'lucro')      pv = ctAjustado / cfg.cmv;
+      else if(gcObjAtual === 'conversao') pv = itensFormatados.reduce((a,it)=>a+(it.pr.pv||it.pr.ps)*it.q,0) * 0.87;
+      else if(gcObjAtual === 'giro')   pv = ctAjustado / cfg.cmv * 0.95;
+      else                             pv = itensFormatados.reduce((a,it)=>a+(it.pr.pv||it.pr.ps)*it.q,0) * 0.93;
+
+      // STEP 6 — lucro combo
+      const lu = pv - ctAjustado;
+      const mg = pv > 0 ? (lu / pv) * 100 : 0;
+
+      // STEP 7 — DNA DO LUCRO: combo deve superar lucro da âncora solo
+      const anchorProfit = anc.pr.lu;
+      const profitIncrease = lu - anchorProfit;
+      const dnaOk = lu > anchorProfit;
+
+      // STEP 8 — percepção de desconto
+      const somaIndividual = itensFormatados.reduce((a, it) => a + (it.pr.pv || it.pr.ps) * it.q, 0);
+      const percDesconto = somaIndividual > 0 ? (somaIndividual - pv) / somaIndividual : 0;
+      const pdPct = percDesconto * 100;
+
+      // STEP 9 — aumento de lucro
+      // STEP 10 — score
+      const marginContrib = itensFormatados.reduce((a, it) => a + (it.pr.pv - it.pr.ct) * it.q, 0);
+      const score = v3Score(profitIncrease, percDesconto, marginContrib);
+
+      const objLabel = { lucro:'Lucro', conversao:'Conversão', giro:'Giro', ticket:'Ticket' }[gcObjAtual] || 'Padrão';
+      const descPd = pdPct >= 10 && pdPct <= 20 ? `Cliente percebe ${P(pdPct)} de economia` : pdPct > 20 ? `Desconto alto: ${P(pdPct)} — revise preço` : `Percepção baixa: ${P(pdPct)}`;
+
+      candidatos.push({
+        id: Date.now() + candidatos.length,
+        nome: `Combo ${est.nome} — ${anc.p.nome}`,
+        objetivo: objLabel,
+        estrutura: est.nome,
+        score: Math.round(clamp(score, 0, 100)),
+        scoreRaw: score,
+        ct, pv, lu, mg,
+        anchorProfit, profitIncrease, dnaOk,
+        somaIndividual, percDesconto, pdPct,
+        marginContrib,
+        itens: itensFormatados,
+        saved: false,
+        descricao: `Estrutura ${est.nome}: ${est.desc}. ${descPd}.`
+      });
+    });
+  });
+
+  // STEP 11 — rank por score, filtrar DNA ok primeiro
+  const dnaAprovados = candidatos.filter(c => c.dnaOk).sort((a,b) => b.scoreRaw - a.scoreRaw);
+  const dnaReprovados = candidatos.filter(c => !c.dnaOk).sort((a,b) => b.scoreRaw - a.scoreRaw);
+  const rankados = [...dnaAprovados, ...dnaReprovados];
+
+  // Remove duplicatas (mesmo âncora + mesma estrutura)
+  const vistos = new Set();
+  const unicos = rankados.filter(c => {
+    const key = c.estrutura + '-' + c.itens[0].p.id;
+    if(vistos.has(key)) return false;
+    vistos.add(key);
+    return true;
+  });
+
+  gcCombosGerados = unicos.slice(0, 5);
+  return gcCombosGerados;
+}
+
+function rGc3() {
+  gerarCombosAuto();
+
+  const pdClass = (pct) => pct >= 10 && pct <= 20 ? 'pd-badge' : pct > 20 ? 'pd-badge warn' : 'pd-badge bad';
+  const pdIcon  = (pct) => pct >= 10 && pct <= 20 ? '🎯' : pct > 20 ? '⚠️' : '👁';
+  const scoreColor = s => s>=70?'#2a7a4b':s>=50?'#e07b2a':'#c8402a';
+  const scoreBorder = s => s>=70?'#3EFFC8':s>=50?'#FFB547':'#ff7c6e';
+
+  document.getElementById('gc3-combos').innerHTML = gcCombosGerados.length
+    ? gcCombosGerados.map(c => {
+      const pdPct = c.pdPct || 0;
+      return `
+      <div class="gcomb" id="gcomb-${c.id}">
+        <div class="gcomb-hdr">
+          <div class="score-ring" style="background:${scoreColor(c.score)};border-color:${scoreBorder(c.score)};">${c.score}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="gcomb-nome">${c.nome}</div>
+            <div class="gcomb-tag" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;">
+              <span>🎯 ${c.objetivo}</span>
+              <span class="${c.dnaOk?'dna-badge dna-ok':'dna-badge'}">
+                ${c.dnaOk?'✓ DNA ok':'✗ DNA fail'}
+              </span>
+            </div>
+          </div>
+          <div class="gcomb-nums">
+            <div><div class="gcomb-num-lbl">Custo</div><div class="gcomb-num-val">${R(c.ct)}</div></div>
+            <div><div class="gcomb-num-lbl">Combo</div><div class="gcomb-num-val">${R(c.pv)}</div></div>
+            <div><div class="gcomb-num-lbl">Lucro</div><div class="gcomb-num-val" style="color:#3EFFC8;">${R(c.lu)}</div></div>
+            <div><div class="gcomb-num-lbl">vs Âncora</div><div class="gcomb-num-val" style="color:${c.profitIncrease>=0?'#3EFFC8':'#ff7c6e'};">${c.profitIncrease>=0?'+':''}${R(c.profitIncrease)}</div></div>
+          </div>
+        </div>
+
+        <!-- PERCEPÇÃO DE DESCONTO -->
+        <div style="padding:10px 18px;background:rgba(0,0,0,.03);border-bottom:1.5px solid var(--brd);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="font-size:11px;color:var(--mut);">💡 <strong>Percepção do Cliente:</strong></div>
+            <div style="font-size:11px;color:var(--txt2);">
+              Itens avulsos: <strong>${R(c.somaIndividual)}</strong>
+              → Combo: <strong>${R(c.pv)}</strong>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="${pdClass(pdPct)}">${pdIcon(pdPct)} Cliente economiza ${P(pdPct)}</span>
+            ${pdPct >= 10 && pdPct <= 20
+              ? '<span style="font-size:10px;color:var(--grn);">✓ faixa ideal 10-20%</span>'
+              : pdPct > 20
+              ? '<span style="font-size:10px;color:var(--ora);">acima de 20% — revise</span>'
+              : '<span style="font-size:10px;color:var(--red);">abaixo de 10% — pouco atrativo</span>'}
+          </div>
+        </div>
+
+        <div class="gcomb-body">
+          <div class="gcomb-itens">
+            ${c.itens.map(it=>`
+              <div class="gcomb-item">
+                <span class="gcomb-item-qty">${it.q}×</span>
+                <span style="font-size:16px;">${it.p.emoji}</span>
+                <span class="gcomb-item-nome">${it.p.nome}</span>
+                <span class="gcomb-item-custo">custo: ${R(it.pr.ct)} · avulso: ${R(it.pr.pv||it.pr.ps)}</span>
+              </div>`).join('')}
+          </div>
+
+          <!-- Linha DNA do Lucro -->
+          ${!c.dnaOk ? `<div style="background:#1a0808;border:1px solid rgba(200,64,42,.3);border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:#ff9980;">
+            ⚠️ <strong>Falhou no DNA do Lucro:</strong> Lucro do combo (${R(c.lu)}) não supera lucro da âncora solo (${R(c.anchorProfit)}).
+            Suba o preço de venda para aprovar.
+          </div>` : ''}
+
+          <div class="gcomb-footer">
+            <div class="gcomb-preco-wrap">
+              <span style="font-size:12px;color:var(--mut);">Preço de venda:</span>
+              <input type="number" step="0.01" value="${c.pv.toFixed(2)}"
+                style="background:var(--surf2);border:1.5px solid var(--brd);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--txt);outline:none;width:110px;"
+                onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--brd)'"
+                oninput="updGcombPreco(${c.id},this.value)">
+              <span style="font-size:11px;color:var(--mut);">avulsos: ${R(c.somaIndividual)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="gcomb-saved ${c.saved?'on':''}" id="saved-${c.id}">✅ Salvo</span>
+              <button class="btn ${c.saved?'btn-s':'btn-p'} btn-sm" id="btn-salvar-${c.id}" onclick="salvarComboGerado(${c.id})">
+                ${c.saved?'✓ Salvo':'+ Salvar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')
+    : `<div class="empty"><div class="ei">🍽️</div><div class="et">Cadastre produtos para gerar combos</div></div>`;
+}
+
+function updGcombPreco(cid, val) {
+  const c = gcCombosGerados.find(x=>x.id===cid);
+  if(!c) return;
+  c.pv = parseFloat(val)||0;
+  const ca = c.ct*(1+getCfg().desp)/(1-getCfg().app);
+  c.lu = c.pv - ca;
+  c.mg = c.pv>0?(c.lu/c.pv)*100:0;
+  // Recalc V3 fields
+  c.percDesconto = c.somaIndividual>0?(c.somaIndividual-c.pv)/c.somaIndividual:0;
+  c.pdPct = c.percDesconto*100;
+  c.dnaOk = c.lu > c.anchorProfit;
+  c.profitIncrease = c.lu - c.anchorProfit;
+  c.scoreRaw = v3Score(c.profitIncrease, c.percDesconto, c.marginContrib);
+  c.score = Math.round(clamp(c.scoreRaw, 0, 100));
+  // Re-render just this card
+  rGc3();
+}
+
+function salvarComboGerado(cid) {
+  const c = gcCombosGerados.find(x=>x.id===cid);
+  if(!c) return;
+  c.saved = true;
+  if(!gcCombosSalvos.find(x=>x.id===cid)) gcCombosSalvos.push(c);
+  const btn = document.getElementById('btn-salvar-'+cid);
+  const saved = document.getElementById('saved-'+cid);
+  if(btn){btn.textContent='✓ Salvo';btn.className='btn btn-s btn-sm';}
+  if(saved) saved.classList.add('on');
+  toast('✅ Combo salvo!');
+}
+
+function salvarTodosCombos() {
+  if(!gcCombosSalvos.length){toast('⚠️ Salve ao menos 1 combo no passo 3');return;}
+  const nxtId = combos.length ? Math.max(...combos.map(c=>c.id))+1 : 1;
+  let added = 0;
+  gcCombosSalvos.forEach((gc,i)=>{
+    if(combos.find(c=>c.nome===gc.nome)) return;
+    combos.push({
+      id: nxtId+i,
+      nome: gc.nome,
+      tag: gc.objetivo,
+      pessoas: gc.itens.reduce((a,it)=>a+it.q,0),
+      precoVenda: gc.pv,
+      itens: gc.itens.map(it=>({pid:it.p.id, q:it.q}))
+    });
+    added++;
+  });
+  toast(added>0?`✅ ${added} combo${added>1?'s':''} adicionado${added>1?'s':''} ao sistema!`:'ℹ️ Combos já existem no sistema');
+  nav('integracaocombos');
+}
+
+// ── STEP 4: TICKET MÉDIO ──
+function rGc4() {
+  const pedidos = parseInt(document.getElementById('gc4-pedidos').value)||30;
+  const aceit   = parseInt(document.getElementById('gc4-aceitacao').value)||35;
+  const dias    = parseInt(document.getElementById('gc4-dias').value)||26;
+
+  const res = produtos.map(p=>({p,pr:calcPrec(p.id)}));
+  const ticketMedioSolo = res.reduce((a,r)=>a+(r.pr.pv||r.pr.ps),0)/res.length;
+
+  const combosRef = gcCombosSalvos.length ? gcCombosSalvos : gcCombosGerados;
+  const ticketCombo = combosRef.length
+    ? combosRef.filter(c=>c.dnaOk!==false).reduce((a,c)=>a+c.pv,0) /
+      Math.max(1, combosRef.filter(c=>c.dnaOk!==false).length)
+    : ticketMedioSolo * 1.35;
+
+  const pedidosComCombo = Math.round(pedidos * aceit/100);
+  const pedidosSem = pedidos - pedidosComCombo;
+
+  const fatSemDia  = pedidos * ticketMedioSolo;
+  const fatComDia  = pedidosSem * ticketMedioSolo + pedidosComCombo * ticketCombo;
+  const deltaDia   = fatComDia - fatSemDia;
+  const deltaMes   = deltaDia * dias;
+
+  // Lucro extra: baseado no profitIncrease médio dos combos V3
+  const lucroMedioCombo = combosRef.length
+    ? combosRef.reduce((a,c)=>a+(c.lu||0),0)/combosRef.length
+    : ticketMedioSolo*0.35;
+  const lucroAdicionalMes = pedidosComCombo * lucroMedioCombo * dias;
+
+  // Argumento de venda SaaS
+  const lucroExtraAnual = lucroAdicionalMes * 12;
+  const pdMedio = combosRef.length
+    ? combosRef.reduce((a,c)=>a+(c.pdPct||0),0)/combosRef.length : 0;
+
+  // ── BANNER LUCRO EXTRA ──
+  const banner = document.getElementById('gc4-lucro-extra');
+  if(banner) {
+    banner.innerHTML = `
+      <div class="lucro-extra-banner">
+        <div class="leb-label">💰 Argumento de Venda — Impacto Real</div>
+        <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div class="leb-valor">+ ${R(lucroAdicionalMes)}</div>
+            <div class="leb-sub">lucro extra estimado por mês</div>
+          </div>
+          <div style="margin-bottom:4px;">
+            <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:rgba(255,255,255,.5);">→</div>
+          </div>
+          <div>
+            <div style="font-family:var(--dsp);font-size:20px;font-weight:800;color:#FFB547;">+ ${R(lucroExtraAnual)}/ano</div>
+            <div class="leb-sub">só com os combos sugeridos</div>
+          </div>
+        </div>
+        <div class="leb-grid">
+          <div class="leb-item">
+            <div class="leb-item-lbl">Faturamento extra/mês</div>
+            <div class="leb-item-val">+ ${R(deltaMes)}</div>
+          </div>
+          <div class="leb-item">
+            <div class="leb-item-lbl">Ticket médio novo</div>
+            <div class="leb-item-val">${R(fatComDia/pedidos)}</div>
+          </div>
+          <div class="leb-item">
+            <div class="leb-item-lbl">Pedidos com combo/dia</div>
+            <div class="leb-item-val">${pedidosComCombo} de ${pedidos}</div>
+          </div>
+          <div class="leb-item">
+            <div class="leb-item-lbl">Percepção média de desconto</div>
+            <div class="leb-item-val" style="color:${pdMedio>=10&&pdMedio<=20?'#3EFFC8':pdMedio>20?'#FFB547':'#ff7c6e'};">${P(pdMedio)} ${pdMedio>=10&&pdMedio<=20?'✓':pdMedio>20?'↑':''}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('gc4-kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-a" style="background:var(--blu);"></div><div class="kpi-l">Ticket Sem Combo</div><div class="kpi-v">${R(ticketMedioSolo)}</div><div class="kpi-s">médio por pedido</div></div>
+    <div class="kpi"><div class="kpi-a" style="background:var(--grn);"></div><div class="kpi-l">Ticket Com Combo</div><div class="kpi-v">${R(ticketCombo)}</div><div class="kpi-s gd">+${P((ticketCombo/ticketMedioSolo-1)*100)}</div></div>
+    <div class="kpi"><div class="kpi-a" style="background:var(--ora);"></div><div class="kpi-l">Combos/dia</div><div class="kpi-v">${pedidosComCombo}</div><div class="kpi-s">de ${pedidos} pedidos</div></div>
+    <div class="kpi"><div class="kpi-a" style="background:var(--red);"></div><div class="kpi-l">+ Lucro/mês</div><div class="kpi-v" style="font-size:18px;">${R(lucroAdicionalMes)}</div><div class="kpi-s gd">estimado</div></div>`;
+
+  document.getElementById('gc4-resultado').innerHTML = `
+    <div class="tk-card">
+      <div style="font-family:var(--dsp);font-size:15px;font-weight:800;margin-bottom:14px;color:#fff;">📈 Projeção Mensal</div>
+      <div class="tk-row"><div class="tk-lbl">Faturamento sem combo/mês</div><div class="tk-val">${R(fatSemDia*dias)}</div></div>
+      <div class="tk-row"><div class="tk-lbl">Faturamento com combo/mês</div><div class="tk-val">${R(fatComDia*dias)}</div></div>
+      <div class="tk-row"><div class="tk-lbl">Aumento de faturamento</div><div class="tk-val tk-delta">+ ${R(deltaMes)}</div></div>
+      <div class="tk-row"><div class="tk-lbl">Lucro adicional estimado/mês</div><div class="tk-val" style="color:#3EFFC8;">+ ${R(lucroAdicionalMes)}</div></div>
+      <div class="tk-row" style="padding-top:10px;">
+        <div class="tk-lbl" style="font-size:13px;color:rgba(255,255,255,.7);font-weight:600;">Ticket médio sobe de ${R(ticketMedioSolo)} para</div>
+        <div class="tk-highlight">${R(fatComDia/pedidos)}</div>
+      </div>
+    </div>`;
+
+  const salvosRef = gcCombosSalvos.length ? gcCombosSalvos : gcCombosGerados;
+  document.getElementById('gc4-combos-salvos').innerHTML = salvosRef.length
+    ? salvosRef.map(c=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bg2);">
+          <div>
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px;">
+              <span style="font-size:13px;font-weight:700;">${c.nome}</span>
+              <span class="${c.dnaOk!==false?'dna-badge dna-ok':'dna-badge'}">${c.dnaOk!==false?'✓ DNA':'✗ DNA'}</span>
+            </div>
+            <div style="font-size:11px;color:var(--mut);">🎯 ${c.objetivo} · ${c.itens.map(i=>i.p.emoji+' '+i.p.nome).join(' + ')}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-family:var(--mono);font-size:14px;font-weight:700;">${R(c.pv)}</div>
+            <div style="font-size:11px;color:var(--grn);">lucro ${R(c.lu)} · ${P(c.mg)}</div>
+            ${c.pdPct !== undefined ? `<div style="font-size:10px;color:${c.pdPct>=10&&c.pdPct<=20?'var(--grn)':'var(--ora)'};">cliente economiza ${P(c.pdPct)}</div>` : ''}
+          </div>
+        </div>`).join('')
+    : `<div style="font-size:12px;color:var(--mut);padding:12px 0;">← Salve combos no passo 3 para ver aqui</div>`;
+}
+
+// ── MODAL UTILS ──
+function openMo(id){document.getElementById(id).classList.add('on');}
+function closeMo(id){document.getElementById(id).classList.remove('on');}
+function closeMoOv(e,id){if(e.target===document.getElementById(id))closeMo(id);}
+
+// ── TOAST ──
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500);}
+
+// ── COMBO VENDA ──
+function updComboVenda(cid,val){const c=combos.find(x=>x.id===cid);if(c)c.precoVenda=parseFloat(val)||0;}
+function resetComboVenda(cid){const c=combos.find(x=>x.id===cid);if(c){c.precoVenda=0;rComboInt();toast('↺ Voltou ao preço sugerido');}}
+</script>
+</body>
+</html>
